@@ -1,0 +1,16 @@
+[Unit]
+Description=Historial de la impresora a un webhook (n8n)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# No guarda nada en disco: un usuario temporal alcanza.
+DynamicUser=yes
+# K2 y WEBHOOK; el «-» deja que el script avise con un mensaje claro si el archivo no está.
+EnvironmentFile=-/etc/ayunka/historial/historial.env
+ExecStart=/opt/ayunka/historial/enviar_historial.sh
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Generadores 3D">
+<rect width="64" height="64" rx="14" fill="#ECE6DA"/>
+<g stroke="#ECE6DA" stroke-width="1.6" stroke-linejoin="round">
+<path fill="#E39B96" d="M32 9 L51.5 20.25 L32 31.5 L12.5 20.25Z"/>
+<path fill="#CB5A52" d="M12.5 20.25 L32 31.5 L32 54 L12.5 42.75Z"/>
+<path fill="#C27A4E" d="M32 31.5 L51.5 20.25 L51.5 42.75 L32 54Z"/>
+</g>
+<path fill="none" stroke="#ECE6DA" stroke-width="1.4" stroke-linecap="round" opacity=".55" d="M12.5 27.75 L32 39 M32 39 L51.5 27.75 M12.5 35.25 L32 46.5 M32 46.5 L51.5 35.25"/>
+</svg>

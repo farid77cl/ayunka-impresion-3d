@@ -1,0 +1,242 @@
+{
+  "name": "Recibir historial de la impresora",
+  "nodes": [
+    {
+      "id": "h1",
+      "name": "📥 Recibir historial",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -200,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "historial-impresora",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": false
+        }
+      }
+    },
+    {
+      "id": "h2",
+      "name": "⚙️ Configuración",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        20,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "SUPA",
+              "value": "TU_SUPABASE_URL",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "BUCKET",
+              "value": "TU_BUCKET",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "SUPA_KEY",
+              "value": "TU_LLAVE_DE_SERVICIO",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "h3",
+      "name": "🧮 Procesar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "\n// Llega el historial crudo de Moonraker desde la Pi (que sí alcanza la impresora). Aquí se agrega por archivo y se calcula lo que le sirve al costeo.\nconst body = $('📥 Recibir historial').first().json.body || {};\nconst jobs = body.jobs || [];\nif (!jobs.length) return [{ json: { error: 'No llegó ningún trabajo.' } }];\n\nconst G = 2.98 / 1000;           // PLA 1,75 mm: gramos por mm de filamento\n// Consumo medio de la impresora en régimen, con el calentón de cada trabajo incluido: ajusta KW a la tuya.\nconst KW = 0.1, CLP_KWH = 100;           // KW: potencia media de la impresora (kW); CLP_KWH: precio de la electricidad por kWh\nconst seg2h = s => +(s / 3600).toFixed(3);\n\nfunction estimado(n) {           // el rebanador deja su estimación en el nombre\n  const m = n.match(/_(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)s)?\\.gcode$/i);\n  if (!m || (!m[1] && !m[2])) return null;\n  return (+(m[1] || 0)) * 3600 + (+(m[2] || 0)) * 60 + (+(m[3] || 0));\n}\n\nconst porArchivo = {};\nlet segOk = 0, mmOk = 0, segPerd = 0, mmPerd = 0, segMaquina = 0;\nconst estados = {};\nconst desvios = [];\n\nfor (const x of jobs) {\n  estados[x.status] = (estados[x.status] || 0) + 1;\n  const dur = x.print_duration || 0, fil = x.filament_used || 0;\n  segMaquina += x.total_duration || dur;   // incluye el calentón y el enfriado\n  if (x.status === 'completed') {\n    segOk += dur; mmOk += fil;\n    const n = String(x.filename).replace(/^.*\\//, '');\n    const p = porArchivo[n] || (porArchivo[n] = { veces: 0, seg: 0, mm: 0 });\n    p.veces++; p.seg += dur; p.mm += fil;\n    const e = estimado(n);\n    if (e) desvios.push(dur / e);\n  } else { segPerd += dur; mmPerd += fil; }\n}\n\ndesvios.sort((a, b) => a - b);\nconst mediana = desvios.length ? desvios[Math.floor(desvios.length / 2)] : null;\n\nconst piezas = Object.entries(porArchivo).map(([archivo, p]) => ({\n  archivo,\n  veces: p.veces,\n  horas_reales: seg2h(p.seg / p.veces),\n  gramos_reales: +(p.mm * G / p.veces).toFixed(1)\n})).sort((a, b) => b.gramos_reales - a.gramos_reales);\n\nconst salida = {\n  generado: new Date().toISOString(),\n  fuente: 'Moonraker · tu impresora',\n  nota: 'Gramos calculados desde milímetros de filamento con PLA 1,75 mm (2,98 g/m). Horas = tiempo de impresión efectivo, sin la preparación.',\n  resumen: {\n    trabajos: jobs.length,\n    por_estado: estados,\n    horas_impresas: seg2h(segOk),\n    gramos_impresos: Math.round(mmOk * G),\n    horas_perdidas: seg2h(segPerd),\n    gramos_perdidos: Math.round(mmPerd * G),\n    tasa_fallo_material: +(mmPerd / (mmOk + mmPerd)).toFixed(4),\n    tasa_fallo_tiempo: +(segPerd / (segOk + segPerd)).toFixed(4),\n    desvio_mediano_vs_rebanador: mediana ? +mediana.toFixed(3) : null,\n    comparables: desvios.length,\n    horas_maquina: seg2h(segMaquina),\n    kwh_estimados: +(seg2h(segMaquina) * KW).toFixed(2),\n    costo_luz_clp: Math.round(seg2h(segMaquina) * KW * CLP_KWH),\n    supuesto_energia: `${KW} kW medidos en PLA (cama 5% del ciclo, hotend 41%) a $${CLP_KWH}/kWh`\n  },\n  piezas\n};\n// --- además del historial, se arma la BANDEJA que lee Ayünka Studio ---\nconst PAR = { plaPrice: 20000, kwh: 100, powerKw: 0.1, printerCost: 1000000, amortYears: 4,\n              daysYear: 250, hoursDay: 10, laborH: 5000, prepMin: 10, pack: 500,\n              markup: 3, failRate: 0.15 };\nconst amortH = PAR.printerCost / (PAR.amortYears * PAR.daysYear * PAR.hoursDay);\nconst elecH = PAR.powerKw * PAR.kwh;\nconst sugerir = (g, h) => {\n  const base = g / 1000 * PAR.plaPrice + h * elecH + PAR.prepMin / 60 * PAR.laborH + h * amortH + PAR.pack;\n  return Math.round(base * (1 + PAR.failRate) * PAR.markup / 500) * 500;\n};\nconst PRUEBA = /temperature|tower|benchy|3dbench|test|calibrat|overhang|borrador|draft|prueba|padvance|poop|chute|dummy|spatula/i;\nconst CARPETAS = {'llavero':'Llavero de ejemplo','maceta':'Maceta de ejemplo'};   // texto del archivo -> producto de tu catálogo\nconst norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');\n\nconst bandeja = {\n  generado: salida.generado, fuente: salida.fuente,\n  nota: 'Cada impresión llega como PENDIENTE. En Ayünka Studio se aprueba (crea el producto) o se descarta. El precio sale de los gramos y horas reales.',\n  parametros_usados: { plaPrice: PAR.plaPrice, markup: PAR.markup, failRate: PAR.failRate, pack: PAR.pack },\n  items: salida.piezas.map(p => {\n    const na = norm(p.archivo);\n    let carpeta = null;\n    for (const k in CARPETAS) if (na.includes(k)) { carpeta = CARPETAS[k]; break; }\n    return {\n      archivo: p.archivo,\n      nombre_sugerido: p.archivo.replace(/[_.](stl|gcode|3mf|step|stp)\\b.*$/i, '').replace(/_/g, ' ').trim().slice(0, 60),\n      gramos: p.gramos_reales, horas: p.horas_reales, veces: p.veces,\n      precio_sugerido: sugerir(p.gramos_reales, p.horas_reales),\n      gcode_url: 'http://TU_MOONRAKER/server/files/gcodes/' + p.archivo,\n      carpeta_producto: carpeta, timelapse_url: null,\n      probable_prueba: PRUEBA.test(p.archivo), estado: 'pendiente'\n    };\n  }).sort((a, b) => (a.probable_prueba - b.probable_prueba) || ((a.carpeta_producto ? 0 : 1) - (b.carpeta_producto ? 0 : 1)) || (b.gramos - a.gramos))\n};\n\nreturn [{ json: { salida, texto: JSON.stringify(salida, null, 1), bandeja: JSON.stringify(bandeja, null, 1), cuantos: bandeja.items.length } }];\n"
+      }
+    },
+    {
+      "id": "h4",
+      "name": "☁️ Guardar en Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('⚙️ Configuración').item.json.SUPA }}/storage/v1/object/{{ $('⚙️ Configuración').item.json.BUCKET }}/impresion/historial.json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('⚙️ Configuración').item.json.SUPA_KEY }}"
+            },
+            {
+              "name": "apikey",
+              "value": "={{ $('⚙️ Configuración').item.json.SUPA_KEY }}"
+            },
+            {
+              "name": "x-upsert",
+              "value": "true"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.texto }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "h5",
+      "name": "↩️ Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        680,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ guardado: !!$json.Key, donde: $json.Key || null, resumen: $('🧮 Procesar').first().json.salida.resumen }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "h6",
+      "name": "🗂 Guardar bandeja",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        180
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('⚙️ Configuración').item.json.SUPA }}/storage/v1/object/{{ $('⚙️ Configuración').item.json.BUCKET }}/impresion/bandeja.json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('⚙️ Configuración').item.json.SUPA_KEY }}"
+            },
+            {
+              "name": "apikey",
+              "value": "={{ $('⚙️ Configuración').item.json.SUPA_KEY }}"
+            },
+            {
+              "name": "x-upsert",
+              "value": "true"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $('🧮 Procesar').first().json.bandeja }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "📥 Recibir historial": {
+      "main": [
+        [
+          {
+            "node": "⚙️ Configuración",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "⚙️ Configuración": {
+      "main": [
+        [
+          {
+            "node": "🧮 Procesar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🧮 Procesar": {
+      "main": [
+        [
+          {
+            "node": "☁️ Guardar en Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "☁️ Guardar en Supabase": {
+      "main": [
+        [
+          {
+            "node": "🗂 Guardar bandeja",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🗂 Guardar bandeja": {
+      "main": [
+        [
+          {
+            "node": "↩️ Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

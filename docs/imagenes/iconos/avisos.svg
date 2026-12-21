@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Avisos">
+<rect width="64" height="64" rx="14" fill="#ECE6DA"/>
+<circle cx="32" cy="12" r="3.2" fill="#2F3A40"/>
+<path fill="#CB5A52" d="M32 13c-8 0-13.5 6.2-13.5 14v8.5L14 42.5h36l-4.5-7V27c0-7.8-5.5-14-13.5-14z"/>
+<path fill="#2F3A40" d="M26.5 45.5a5.5 5.5 0 0 0 11 0z"/>
+<g fill="none" stroke="#D2A14E" stroke-width="3.2" stroke-linecap="round">
+<path d="M12.5 16.5a20 20 0 0 0-4 11"/><path d="M51.5 16.5a20 20 0 0 1 4 11"/>
+</g>
+</svg>

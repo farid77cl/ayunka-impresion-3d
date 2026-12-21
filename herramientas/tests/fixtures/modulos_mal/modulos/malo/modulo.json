@@ -1,0 +1,35 @@
+{
+  "nombre": "malo",
+  "resumen": "Módulo de ejemplo malo",
+  "corre_en": "navegador",
+  "solo_k2": false,
+  "depende_de": [
+    {
+      "modulo": "fantasma",
+      "obligatorio": true,
+      "para_que": "nada"
+    }
+  ],
+  "runtimes": [],
+  "apt": [],
+  "pip": [],
+  "npm": [
+    {
+      "paquete": "ws",
+      "version": "^8.0.0",
+      "para_que": "x"
+    }
+  ],
+  "docker": [
+    {
+      "imagen": "nginx",
+      "version": "latest",
+      "para_que": "x"
+    }
+  ],
+  "cdn": [],
+  "servicios": [],
+  "puertos": [],
+  "systemd": [],
+  "secretos": []
+}

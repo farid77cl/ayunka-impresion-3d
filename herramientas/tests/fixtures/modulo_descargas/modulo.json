@@ -1,0 +1,17 @@
+{
+  "nombre": "modulo_descargas",
+  "resumen": "Módulo de prueba: necesita Node 22, un paquete pip y Docker, para probar las descargas reales",
+  "corre_en": "pi",
+  "solo_k2": false,
+  "depende_de": [],
+  "runtimes": [{"nombre": "node", "minimo": "22", "para_que": "probar la descarga de Node"}],
+  "apt": [],
+  "pip": [{"paquete": "six", "version": "1.16.0", "para_que": "probar pip"}],
+  "npm": [],
+  "docker": [{"imagen": "nginx", "version": "1.27.3", "para_que": "probar Docker"}],
+  "cdn": [],
+  "servicios": [],
+  "puertos": [],
+  "systemd": [],
+  "secretos": []
+}

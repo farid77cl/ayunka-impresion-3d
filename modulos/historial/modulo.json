@@ -1,0 +1,52 @@
+{
+  "nombre": "historial",
+  "resumen": "Manda cada hora el historial de la impresora a un webhook (n8n) para calcular gramos y horas reales",
+  "corre_en": "pi",
+  "solo_k2": true,
+  "depende_de": [
+    {
+      "modulo": "nube",
+      "obligatorio": false,
+      "para_que": "si el destino del webhook es tu Supabase"
+    }
+  ],
+  "runtimes": [
+    {
+      "nombre": "python3",
+      "minimo": "3.11",
+      "para_que": "arma el cuerpo JSON {\"jobs\": [...]} que se envía"
+    }
+  ],
+  "apt": [
+    {
+      "paquete": "curl",
+      "obligatorio": true,
+      "para_que": "pide el historial a Moonraker y lo envía al webhook"
+    }
+  ],
+  "pip": [],
+  "npm": [],
+  "docker": [],
+  "cdn": [],
+  "servicios": [
+    {
+      "nombre": "n8n",
+      "obligatorio": true,
+      "para_que": "recibe el historial por webhook; el script solo envía"
+    },
+    {
+      "nombre": "moonraker",
+      "obligatorio": true,
+      "para_que": "la impresora entrega por ahí su historial de trabajos (solo se lee)"
+    }
+  ],
+  "puertos": [],
+  "systemd": ["historial-k2.service", "historial-k2.timer"],
+  "secretos": [
+    {
+      "nombre": "WEBHOOK",
+      "donde": "/etc/ayunka/historial/historial.env",
+      "para_que": "la dirección del webhook; quien la conoce puede enviarle datos"
+    }
+  ]
+}

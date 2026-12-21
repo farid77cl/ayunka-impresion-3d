@@ -1,0 +1,26 @@
+[Unit]
+Description=Asistente del taller (pregúntale a la K2) en :8090
+Wants=network-online.target
+After=network-online.target k2-vigilante.service
+
+[Service]
+Type=simple
+User=k2asist
+Group=k2asist
+# Guarda el mapeo de herramientas en printers.json, en la ruta nueva o en la de instalaciones anteriores.
+ReadWritePaths=-/etc/ayunka/vigilante -/etc/k2-asistente
+StateDirectory=k2-asistente
+WorkingDirectory=/opt/ayunka/asistente
+# k2asist es el paquete del módulo vigilante.
+Environment=PYTHONUNBUFFERED=1 PYTHONPATH=/opt/ayunka/vigilante
+EnvironmentFile=-/etc/ayunka/avisos/avisos.env
+ExecStart=/usr/bin/python3 /opt/ayunka/asistente/asistente.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

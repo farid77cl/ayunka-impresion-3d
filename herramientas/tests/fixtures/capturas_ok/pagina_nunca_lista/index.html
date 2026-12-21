@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>pagina_nunca_lista</title>
+<body>
+<div id="contenido">cargando</div>
+<script>
+// El contenido final aparece medio segundo después de cargar: la captura tiene que esperarlo.
+setTimeout(function () { document.getElementById('contenido').textContent = 'listo'; }, 500);
+</script>
+</body>

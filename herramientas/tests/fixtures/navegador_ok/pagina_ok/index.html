@@ -1,0 +1,13 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>pagina_ok</title>
+<body>
+<div id="contenido"></div>
+<script>
+if (location.protocol === 'file:') {
+  document.body.insertAdjacentHTML('beforeend', '<p>Ábrela con: python3 -m http.server</p>');
+} else {
+  document.getElementById('contenido').textContent = 'hola';
+}
+</script>
+</body>

@@ -1,0 +1,66 @@
+{
+  "nombre": "uno",
+  "resumen": "Módulo de ejemplo uno",
+  "corre_en": "pc-o-pi",
+  "solo_k2": false,
+  "depende_de": [
+    {
+      "modulo": "avisos",
+      "obligatorio": true,
+      "para_que": "para recibir avisos"
+    }
+  ],
+  "runtimes": [
+    {
+      "nombre": "python3",
+      "minimo": "3.9",
+      "para_que": "correr el script"
+    }
+  ],
+  "apt": [
+    {
+      "paquete": "ffmpeg",
+      "obligatorio": false,
+      "para_que": "video"
+    }
+  ],
+  "pip": [
+    {
+      "paquete": "pytest",
+      "version": "8.3.4",
+      "para_que": "tests"
+    }
+  ],
+  "npm": [
+    {
+      "paquete": "ws",
+      "version": "8.18.0",
+      "para_que": "sockets"
+    }
+  ],
+  "docker": [
+    {
+      "imagen": "nginx",
+      "version": "1.27.3",
+      "para_que": "servir"
+    }
+  ],
+  "cdn": [
+    {
+      "nombre": "lib",
+      "version": "1.0.0",
+      "url": "https://cdn.ejemplo/lib@1.0.0.js",
+      "sri": "sha384-abc"
+    }
+  ],
+  "servicios": [],
+  "puertos": [
+    {
+      "puerto": 8090,
+      "protocolo": "tcp",
+      "para_que": "página"
+    }
+  ],
+  "systemd": [],
+  "secretos": []
+}

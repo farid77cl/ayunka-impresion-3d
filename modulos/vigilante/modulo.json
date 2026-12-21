@@ -1,0 +1,51 @@
+{
+  "nombre": "vigilante",
+  "resumen": "Vigila las impresoras Klipper por Moonraker, avisa al celular por ntfy y descuenta el filamento gastado en Spoolman",
+  "corre_en": "pi",
+  "solo_k2": true,
+  "depende_de": [
+    {
+      "modulo": "avisos",
+      "obligatorio": false,
+      "para_que": "guarda el tópico de ntfy al que el vigilante manda sus avisos; sin él vigila igual, pero sin avisar"
+    }
+  ],
+  "runtimes": [
+    {
+      "nombre": "python3",
+      "minimo": "3.11",
+      "para_que": "corre el vigilante, que solo usa la biblioteca estándar"
+    }
+  ],
+  "apt": [],
+  "pip": [],
+  "npm": [],
+  "docker": [],
+  "cdn": [],
+  "servicios": [
+    {
+      "nombre": "moonraker",
+      "obligatorio": true,
+      "para_que": "la impresora responde por ahí su estado, su progreso y su historial de trabajos (el vigilante solo lee)"
+    },
+    {
+      "nombre": "spoolman",
+      "obligatorio": false,
+      "para_que": "descontar los gramos gastados de cada bobina y seguir qué rollo hay en cada ranura de la CFS"
+    },
+    {
+      "nombre": "ntfy",
+      "obligatorio": false,
+      "para_que": "recibe los avisos y los reenvía al celular (el tópico se configura con el módulo avisos)"
+    }
+  ],
+  "puertos": [],
+  "systemd": ["k2-vigilante.service"],
+  "secretos": [
+    {
+      "nombre": "ntfy_topic",
+      "donde": "/etc/ayunka/avisos/avisos.env (o ntfy_topic en /etc/ayunka/vigilante/printers.json)",
+      "para_que": "el tópico funciona como contraseña de tus avisos"
+    }
+  ]
+}

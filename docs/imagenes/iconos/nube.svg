@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Nube">
+<rect width="64" height="64" rx="14" fill="#ECE6DA"/>
+<g fill="#5F7C8E">
+<circle cx="22" cy="37" r="10"/><circle cx="34" cy="29" r="13"/><circle cx="45" cy="38" r="9"/>
+<rect x="22" y="37" width="23" height="10"/>
+</g>
+<g fill="none" stroke="#ECE6DA" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M27 43V31M23 35l4-4 4 4"/>
+<path d="M38 31v12M34 39l4 4 4-4"/>
+</g>
+</svg>

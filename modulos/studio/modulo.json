@@ -1,0 +1,62 @@
+{
+  "nombre": "studio",
+  "resumen": "La app de gestión del taller: cotizaciones, clientes, pedidos, productos, bobinas, cola de trabajo, finanzas y mensajes de WhatsApp",
+  "corre_en": "navegador",
+  "solo_k2": false,
+  "depende_de": [
+    {
+      "modulo": "calculadora",
+      "obligatorio": true,
+      "para_que": "costos.js calcula costos y precios, y lector3mf.js lee los 3MF al cotizar"
+    },
+    {
+      "modulo": "asistente",
+      "obligatorio": false,
+      "para_que": "trae el estado de la impresora y los avisos del tablero del taller; sin él Studio funciona igual"
+    },
+    {
+      "modulo": "nube",
+      "obligatorio": false,
+      "para_que": "los archivos y el estado en vivo de la impresora, en tu proyecto de Supabase; sin él Studio guarda todo en el navegador"
+    },
+    {
+      "modulo": "puente-impresora",
+      "obligatorio": false,
+      "para_que": "el estado en vivo de la impresora en la vista Historial K2; sin él esa vista no se actualiza"
+    }
+  ],
+  "runtimes": [],
+  "apt": [],
+  "pip": [],
+  "npm": [],
+  "docker": [],
+  "cdn": [
+    {
+      "nombre": "jsPDF",
+      "version": "2.5.1",
+      "url": "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+      "sri": "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk"
+    },
+    {
+      "nombre": "supabase-js",
+      "version": "2.120.1",
+      "url": "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js",
+      "sri": "sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7"
+    }
+  ],
+  "servicios": [
+    {
+      "nombre": "supabase",
+      "obligatorio": false,
+      "para_que": "guardar los datos en la nube y compartirlos entre aparatos; sin él todo queda en el navegador"
+    },
+    {
+      "nombre": "spoolman",
+      "obligatorio": false,
+      "para_que": "traer las bobinas reales (material, precio y gramos que quedan) al cotizar y al sincronizar filamentos"
+    }
+  ],
+  "puertos": [],
+  "systemd": [],
+  "secretos": []
+}

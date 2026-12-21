@@ -1,0 +1,13 @@
+# Configuración de go2rtc. El instalador la copia a /etc/ayunka/camara/go2rtc.yaml solo si no existe.
+streams:
+  # La K2 entrega su cámara por su propio WebRTC (puerto 8000). Cambia 192.0.2.10 por la dirección de tu impresora.
+  # Para otra cámara, reemplaza esta línea por su fuente, por ejemplo: rtsp://usuario:clave@192.0.2.30:554/stream1
+  k2: webrtc:http://192.0.2.10:8000/call/webrtc_local#format=creality
+  # La misma imagen con un poco más de nitidez y contraste (mejor para mirar detalles).
+  k2_nitida: "ffmpeg:k2#video=mjpeg#raw=-vf hqdn3d=4:3:6:4,eq=contrast=1.18:gamma=0.92:saturation=1.15,unsharp=5:5:0.9:5:5:0.0"
+api:
+  listen: ":1984"
+rtsp:
+  listen: ":8554"
+webrtc:
+  listen: ":8555"

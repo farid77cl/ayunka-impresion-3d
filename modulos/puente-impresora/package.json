@@ -1,0 +1,19 @@
+{
+  "name": "ayunka-puente-impresora",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Puente local: WebSocket de la K2 hacia Supabase, para el estado en vivo de la vista Historial K2.",
+  "type": "commonjs",
+  "main": "k2-puente.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node k2-puente.js",
+    "debug": "node k2-puente.js --debug"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.1",
+    "ws": "8.23.4"
+  }
+}

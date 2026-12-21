@@ -1,0 +1,35 @@
+{
+  "nombre": "avisos",
+  "resumen": "Guarda a qué tópico de ntfy mandan sus avisos al celular los módulos de la Pi, y trae un comando para probarlo",
+  "corre_en": "pi",
+  "solo_k2": false,
+  "depende_de": [],
+  "runtimes": [],
+  "apt": [
+    {
+      "paquete": "curl",
+      "obligatorio": true,
+      "para_que": "manda el aviso de prueba al servidor de ntfy"
+    }
+  ],
+  "pip": [],
+  "npm": [],
+  "docker": [],
+  "cdn": [],
+  "servicios": [
+    {
+      "nombre": "ntfy",
+      "obligatorio": true,
+      "para_que": "es el servidor que recibe el aviso y lo reenvía a la app del celular (el público ntfy.sh o uno propio)"
+    }
+  ],
+  "puertos": [],
+  "systemd": [],
+  "secretos": [
+    {
+      "nombre": "NTFY_TOPICO",
+      "donde": "/etc/ayunka/avisos/avisos.env",
+      "para_que": "el tópico funciona como contraseña de tus avisos"
+    }
+  ]
+}

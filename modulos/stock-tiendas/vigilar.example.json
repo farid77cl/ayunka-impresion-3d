@@ -1,0 +1,7 @@
+{
+  "_nota": "Lo que quieres seguir. Cada regla calza si TODOS sus campos calzan; dentro de un campo basta uno. Sin tildes ni mayúsculas. Campos: nombre, color, tipo (exacto: PLA, PLA+, PETG…), tienda, marca.",
+  "vigilar": [
+    {"nombre": "negro eSUN PLA+", "color": ["negro", "black"], "tipo": ["PLA+"], "marca": ["eSUN"]},
+    {"nombre": "cualquier rosado en CICLA", "tienda": ["CICLA"], "color": ["rosad", "pink"]}
+  ]
+}

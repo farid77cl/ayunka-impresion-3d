@@ -1,0 +1,21 @@
+{
+  "nombre": "modulo_prueba",
+  "resumen": "Módulo mínimo de ejemplo para probar las herramientas",
+  "corre_en": "pi",
+  "solo_k2": false,
+  "depende_de": [],
+  "runtimes": [{"nombre": "python3", "minimo": "3.11.0"}],
+  "apt": [
+    {"paquete": "python3", "obligatorio": true, "para_que": "correr el script y sus pruebas"},
+    {"paquete": "python3-pytest", "obligatorio": true, "para_que": "correr las pruebas"},
+    {"paquete": "cowsay", "obligatorio": false, "para_que": "opcional: la prueba no lo instala"}
+  ],
+  "pip": [],
+  "npm": [],
+  "docker": [],
+  "cdn": [],
+  "servicios": [],
+  "puertos": [],
+  "systemd": ["modulo-prueba.service"],
+  "secretos": []
+}

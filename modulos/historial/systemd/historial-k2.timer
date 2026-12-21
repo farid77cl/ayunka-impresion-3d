@@ -1,0 +1,9 @@
+[Unit]
+Description=Historial de la impresora cada hora
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

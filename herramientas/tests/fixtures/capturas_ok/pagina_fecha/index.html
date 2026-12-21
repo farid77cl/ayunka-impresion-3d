@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>pagina_fecha</title>
+<body>
+<div id="contenido"></div>
+<script>
+// Solo muestra contenido si el reloj es el de la captura (1 de diciembre de 2026): así la prueba lo nota.
+setTimeout(function () {
+  var d = new Date();
+  if (d.getFullYear() === 2026 && d.getMonth() === 11 && d.getDate() === 1) {
+    document.getElementById('contenido').textContent = 'Fecha de ejemplo: 2026-12-01';
+  }
+}, 100);
+</script>
+</body>

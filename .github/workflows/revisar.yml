@@ -1,0 +1,63 @@
+name: Revisar
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  revisar:
+    # Solo corre cuando el repo es público, para no gastar el cupo de Actions de un repo privado.
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Instalar pytest
+        run: |
+          for r in herramientas modulos/asistente modulos/stock-tiendas modulos/timelapse modulos/vigilante; do
+            python3 -m pip install -r "$r/requirements-dev.txt"
+          done
+      - name: Privacidad (árbol e historial)
+        run: python3 herramientas/privacidad.py --historial
+      - name: Tablas de módulos
+        run: python3 herramientas/modulos.py --check
+      - name: Herramientas
+        run: python3 -m pytest herramientas/tests -q -p no:cacheprovider --ignore=herramientas/tests/test_nube.py -k "not instalacion and not instalador and not desinstalador and not navegador and not captura"
+      # Un paso por módulo; se agrega uno al crear cada módulo (tareas 5 a 16).
+      - name: Calculadora (pruebas de navegador en Node)
+        run: node --test 'modulos/calculadora/tests/*.test.js'
+      - name: Generadores 3D (pruebas de navegador en Node)
+        run: node --test 'modulos/generadores-3d/tests/*.test.js'
+      - name: Studio (pruebas de navegador en Node)
+        run: node --test 'modulos/studio/tests/*.test.js'
+      - name: Nube (esquema SQL)
+        run: python3 -m pytest herramientas/tests/test_nube.py -q -p no:cacheprovider
+      - name: Avisos (prueba del aviso con un servidor falso)
+        run: bash modulos/avisos/tests/probar_aviso.test.sh
+      - name: Puente impresora (instalar dependencias y pruebas en Node)
+        run: |
+          (cd modulos/puente-impresora && npm ci)
+          node --test 'modulos/puente-impresora/tests/*.test.js'
+      - name: Vigilante (pruebas de Python)
+        run: (cd modulos/vigilante && python3 -m pytest tests -q -p no:cacheprovider)
+      - name: Asistente (pruebas de Python)
+        run: (cd modulos/asistente && python3 -m pytest tests -q -p no:cacheprovider)
+      - name: Cámara (vigía e instalador con docker falso)
+        run: bash modulos/camara/tests/camara.test.sh
+      - name: Timelapse (pruebas de Python)
+        run: (cd modulos/timelapse && python3 -m pytest tests -q -p no:cacheprovider)
+      - name: Tablero (página con Playwright si carga, nginx y instaladores)
+        run: node --test 'modulos/tablero/tests/*.test.js'
+      - name: Historial (envío con un Moonraker y un webhook falsos)
+        run: bash modulos/historial/tests/historial.test.sh
+      - name: Stock de tiendas (pruebas de Python, sin red)
+        run: (cd modulos/stock-tiendas && python3 -m pytest tests -q -p no:cacheprovider)
+      - name: Filtro de red (reglas con un iptables falso)
+        run: bash modulos/filtro-red/tests/filtro-red.test.sh

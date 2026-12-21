@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>pagina_cfg</title>
+<body>
+<div id="contenido"></div>
+<script src="config.js"></script>
+<script>
+if (location.protocol === 'file:') {
+  document.body.insertAdjacentHTML('beforeend', '<p>Ábrela con: python3 -m http.server</p>');
+} else {
+  document.getElementById('contenido').textContent = window.CONFIG ? 'con nube' : 'nube apagada';
+}
+</script>
+</body>

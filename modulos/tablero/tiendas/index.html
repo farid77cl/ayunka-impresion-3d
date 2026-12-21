@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiendas · Ayünka</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+@font-face{font-family:'Outfit';font-weight:300 800;font-display:swap;src:url(/fuentes/outfit.woff2) format('woff2')}
+@font-face{font-family:'Sacramento';font-weight:400;font-display:swap;src:url(/fuentes/sacramento.woff2) format('woff2')}
+:root{
+  --f:'Outfit',system-ui,sans-serif;--f-marca:'Sacramento',cursive;
+  --rosa:#E39B96;--terracota:#C27A4E;--mostaza:#D2A14E;--carbon:#2F3A40;
+  --bg:#ECE6DA;--card:#F8F4EC;--ink:#2F3A40;--muted:#4E6676;--line:#DCD3C4;--line-strong:#A99E8C;
+  --ok:#3E7A5A;--bad:#A8403A;--need:#80591A;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1F272B;--card:#2F3A40;--ink:#ECE6DA;--muted:#B3BDC2;--line:#44525A;--line-strong:#6B7C86;
+  --ok:#7DBF98;--bad:#EC8E86;--need:#D2A14E}}
+:root[data-theme="dark"]{--bg:#1F272B;--card:#2F3A40;--ink:#ECE6DA;--muted:#B3BDC2;--line:#44525A;--line-strong:#6B7C86;
+  --ok:#7DBF98;--bad:#EC8E86;--need:#D2A14E}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 var(--f);color:var(--ink);background:var(--bg)}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:14px}
+header h1{margin:0;font-size:28px;font-weight:700}
+header h1 i{font:400 34px var(--f-marca);color:var(--terracota);font-style:normal;margin-right:6px}
+header .meta{color:var(--muted);font-size:14px}
+header .volver{margin-left:auto;font-size:15px;text-decoration:none;border:1px solid var(--line-strong);border-radius:10px;padding:6px 12px}
+.aviso{background:var(--card);border-left:4px solid var(--need);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:15px}
+.filtros{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px;margin-bottom:18px}
+.filtros input[type=search]{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--bg);color:var(--ink)}
+.fila{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.fila b{font-size:13px;color:var(--muted);font-weight:600;margin-right:4px}
+.chip{font:inherit;font-size:14px;padding:5px 11px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--carbon);color:#fff;border-color:var(--carbon)}
+:root[data-theme="dark"] .chip[aria-pressed="true"]{background:var(--rosa);color:var(--carbon);border-color:var(--rosa)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip[aria-pressed="true"]{background:var(--rosa);color:var(--carbon);border-color:var(--rosa)}}
+h2{font-size:19px;margin:22px 0 10px}
+h2 small{font-weight:400;color:var(--muted);font-size:14px}
+.vigilados{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.vig{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.vig h3{margin:0 0 8px;font-size:15px}
+.vig ol{margin:0;padding-left:20px;font-size:14px}
+.vig li{margin:3px 0}
+.vig .nada{color:var(--muted);font-size:14px;margin:0}
+.lista{display:grid;gap:8px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-decoration:none}
+.prod:hover{border-color:var(--line-strong)}
+.prod .n{font-weight:600}
+.prod .d{color:var(--muted);font-size:14px}
+.prod .p{text-align:right;font-weight:700;font-size:17px;white-space:nowrap}
+.prod .k{text-align:right;color:var(--muted);font-size:13px;white-space:nowrap}
+.st{font-size:13px;font-weight:600}
+.st.si{color:var(--ok)}.st.no{color:var(--bad)}.st.viejo{color:var(--need)}
+.mas{font:inherit;margin:12px auto;display:block;padding:8px 16px;border-radius:10px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink);cursor:pointer}
+.vacio{color:var(--muted);padding:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><i>Ayünka</i>Tiendas</h1>
+    <span class="meta" id="meta">Cargando…</span>
+    <a class="volver" href="/">← Tablero</a>
+  </header>
+  <div id="aviso"></div>
+  <div class="filtros">
+    <input type="search" id="q" placeholder="Busca un color, marca o material: «rosado», «negro», «PETG»…" aria-label="Buscar filamento">
+    <div class="fila" id="f-tienda"><b>Tienda</b></div>
+    <div class="fila" id="f-tipo"><b>Material</b></div>
+    <div class="fila"><b>Mostrar</b>
+      <button class="chip" id="f-stock" aria-pressed="true">Solo con stock</button>
+      <button class="chip" id="f-orden" aria-pressed="true">Más barato por kilo primero</button>
+    </div>
+  </div>
+  <section id="sec-vig"><h2>Lo que vigilas <small>los 3 más baratos por kilo, con stock</small></h2><div class="vigilados" id="vig"></div></section>
+  <section><h2>Todo <small id="cuenta"></small></h2><div class="lista" id="lista"></div><button class="mas" id="mas" hidden>Mostrar más</button></section>
+</div>
+<script>
+const TIPOS=['PLA','PLA+','PETG','TPU','ABS','ASA'], PASO=60;
+let D=null, VIG=[], tope=PASO;
+const sel={tienda:new Set(),tipo:new Set()};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const llano=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const pesos=n=>n==null?'—':'$'+Math.round(n).toLocaleString('es-CL');
+const nom=f=>String(f.producto||'').replace(/\s*\|\s*Filamentos\s*$/i,'').trim();
+const hay=s=>s===true||(typeof s==='number'&&s>0);
+function chips(caja,lista,set){
+  for(const v of lista){const b=document.createElement('button');b.className='chip';b.textContent=v;b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{set.has(v)?set.delete(v):set.add(v);b.setAttribute('aria-pressed',set.has(v));tope=PASO;pintar();};$(caja).appendChild(b);}
+}
+function alternar(id){const b=$(id);b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');tope=PASO;pintar();};}
+function hace(iso){const m=Math.round((Date.now()-new Date(iso))/60000);
+  return m<60?`hace ${m} min`:m<48*60?`hace ${Math.round(m/60)} h`:`hace ${Math.round(m/1440)} días`;}
+function stock(f){
+  if(f.desactualizado)return '<span class="st viejo">dato de ayer</span>';
+  if(hay(f.stock))return `<span class="st si">${typeof f.stock==='number'?f.stock+' en stock':'Con stock'}</span>`;
+  return `<span class="st no">Agotado${f.llega?' · llega '+esc(f.llega):''}</span>`;
+}
+function calza(f,r){
+  const alguno=(vals,txt)=>!vals||!vals.length||vals.some(v=>llano(txt).includes(llano(v)));
+  return alguno(r.color,`${f.color} ${f.producto}`)&&(!r.tipo||r.tipo.includes(f.tipo))&&alguno(r.tienda,f.tienda)&&alguno(r.marca,f.marca);
+}
+const porKilo=(a,b)=>(a.precio_kg??1e12)-(b.precio_kg??1e12);
+function filtradas(){
+  const q=llano($('q').value).split(/\s+/).filter(Boolean), soloStock=$('f-stock').getAttribute('aria-pressed')==='true';
+  let fs=D.filas.filter(f=>{
+    if(sel.tienda.size&&!sel.tienda.has(f.tienda))return false;
+    if(sel.tipo.size&&!sel.tipo.has(f.tipo))return false;
+    if(soloStock&&!hay(f.stock))return false;
+    // cada palabra buscada calza con el comienzo de una palabra («pla» no trae «plástico»)
+    const t=llano(`${f.marca} ${f.tipo} ${f.acabado} ${f.color} ${f.producto} ${f.tienda}`).split(/[^a-z0-9+]+/);
+    return q.every(p=>t.some(w=>w.startsWith(p)));
+  });
+  if($('f-orden').getAttribute('aria-pressed')==='true')fs=fs.slice().sort(porKilo);
+  return fs;
+}
+function tarjeta(f){
+  const det=[f.marca,f.tipo,f.acabado,f.color].filter(Boolean).join(' · ');
+  return `<a class="prod" href="${esc(f.url)}" target="_blank" rel="noopener"><span class="n">${esc(nom(f))}</span><span class="p">${pesos(f.precio_clp)}</span>`
+    +`<span class="d">${esc(f.tienda)}${det?' · '+esc(det):''} · ${stock(f)}</span><span class="k">${f.precio_kg?pesos(f.precio_kg)+'/kg':''}</span></a>`;
+}
+function pintar(){
+  const fs=filtradas();
+  $('cuenta').textContent=`${fs.length} de ${D.filas.length}`;
+  $('lista').innerHTML=fs.length?fs.slice(0,tope).map(tarjeta).join(''):'<p class="vacio">Nada con esos filtros. Prueba sin «Solo con stock» o con otra palabra.</p>';
+  $('mas').hidden=fs.length<=tope;
+  $('vig').innerHTML=VIG.map(r=>{
+    const top=D.filas.filter(f=>calza(f,r)&&hay(f.stock)&&f.precio_kg).sort(porKilo).slice(0,3);
+    return `<div class="vig"><h3>${esc(r.nombre)}</h3>${top.length?'<ol>'+top.map(f=>`<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.tienda)}</a> · ${esc(nom(f))}${f.color&&!llano(nom(f)).includes(llano(f.color))?' ('+esc(f.color)+')':''} · <b>${pesos(f.precio_kg)}/kg</b></li>`).join('')+'</ol>':'<p class="nada">Nada con stock hoy.</p>'}</div>`;
+  }).join('');
+  $('sec-vig').hidden=!VIG.length||!!$('q').value.trim();
+}
+async function cargar(){
+  try{
+    const r=await fetch('stock.json',{cache:'no-store'}); if(!r.ok)throw new Error(r.status);
+    D=await r.json();
+    try{const v=await fetch('vigilar.json',{cache:'no-store'});if(v.ok)VIG=(await v.json()).vigilar||[];}catch(e){}
+  }catch(e){$('meta').textContent='Todavía no hay datos: la primera lectura de las tiendas corre a las 09:00.';return;}
+  const errs=Object.keys(D.errores||{});
+  $('meta').textContent=`Leído ${hace(D.leido_en)} · se actualiza todos los días a las 09:00`;
+  $('aviso').innerHTML=errs.length?`<div class="aviso">No se pudo leer ${esc(errs.join(', '))} en la última corrida: se muestran sus precios de ayer.</div>`:'';
+  chips('f-tienda',[...new Set(D.filas.map(f=>f.tienda).filter(Boolean))].sort(),sel.tienda);
+  pintar();
+}
+chips('f-tipo',TIPOS,sel.tipo); alternar('f-stock'); alternar('f-orden');
+let t0; $('q').oninput=()=>{clearTimeout(t0);t0=setTimeout(()=>{tope=PASO;pintar();},150);};
+$('mas').onclick=()=>{tope+=PASO;pintar();};
+cargar();
+</script>
+</body>
+</html>

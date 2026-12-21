@@ -1,0 +1,45 @@
+{
+  "nombre": "camara",
+  "resumen": "Toma la cámara de la impresora con go2rtc y la reparte como foto suelta, RTSP y WebRTC, con un vigía que la reinicia si se queda sin imagen",
+  "corre_en": "pi",
+  "solo_k2": true,
+  "depende_de": [],
+  "runtimes": [],
+  "apt": [
+    {
+      "paquete": "curl",
+      "obligatorio": true,
+      "para_que": "el vigía pide una foto a go2rtc para saber si la cámara responde"
+    }
+  ],
+  "pip": [],
+  "npm": [],
+  "docker": [
+    {
+      "imagen": "alexxit/go2rtc",
+      "version": "1.11.0",
+      "para_que": "go2rtc, que toma la cámara de la impresora y la reparte (red host, puertos 1984, 8554 y 8555)"
+    }
+  ],
+  "cdn": [],
+  "servicios": [],
+  "puertos": [
+    {
+      "puerto": 1984,
+      "protocolo": "tcp",
+      "para_que": "la API de go2rtc: la foto suelta en /api/frame.jpeg?src=k2 y su página"
+    },
+    {
+      "puerto": 8554,
+      "protocolo": "tcp",
+      "para_que": "RTSP de go2rtc"
+    },
+    {
+      "puerto": 8555,
+      "protocolo": "tcp",
+      "para_que": "WebRTC de go2rtc (también en udp)"
+    }
+  ],
+  "systemd": ["vigia-camara.timer", "vigia-camara.service"],
+  "secretos": []
+}

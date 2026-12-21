@@ -1,0 +1,23 @@
+{
+  "nombre": "nube",
+  "resumen": "El esquema de Supabase que comparten Studio, el puente de la impresora y el flujo del historial",
+  "corre_en": "supabase",
+  "solo_k2": false,
+  "depende_de": [],
+  "runtimes": [],
+  "apt": [],
+  "pip": [],
+  "npm": [],
+  "docker": [],
+  "cdn": [],
+  "servicios": [
+    {
+      "nombre": "supabase",
+      "obligatorio": true,
+      "para_que": "es la base de datos donde se pega esquema.sql; sin un proyecto de Supabase este módulo no sirve"
+    }
+  ],
+  "puertos": [],
+  "systemd": [],
+  "secretos": []
+}

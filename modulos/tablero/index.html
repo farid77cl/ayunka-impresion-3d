@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="es" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Taller Ayünka</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#ECE6DA">
+<style>
+/* Tablero del taller: diseño con la paleta Acuarela Silvestre */
+@font-face{font-family:'Outfit';font-weight:300 800;font-display:swap;src:url(fuentes/outfit.woff2) format('woff2')}
+@font-face{font-family:'Sacramento';font-weight:400;font-display:swap;src:url(fuentes/sacramento.woff2) format('woff2')}
+
+
+/* Suite Unificada: pestañas y navegación superior */
+.suite-nav{display:flex;gap:6px;background:var(--card);padding:4px;border-radius:12px;border:1px solid var(--line);margin:0 auto}
+.suite-tab{background:none;border:0;color:var(--muted);font:600 14px var(--f);padding:8px 16px;min-height:44px;border-bottom:4px solid transparent;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap;transition:.15s}
+.suite-tab:hover{color:var(--ink);background:rgba(255,255,255,0.05)}
+.suite-tab.active{background:var(--bg);color:var(--ink);border-bottom-color:var(--terracota)}
+.suite-tab .sh{display:none}
+@media (max-width:480px){.top{flex-wrap:wrap}.suite-nav{order:3;width:100%;gap:2px}.suite-tab{flex:1;padding:8px 6px}.suite-tab .lg{display:none}.suite-tab .sh{display:inline}}
+
+/* Centro de control en riel derecho (reemplaza la tira huérfana de abajo) */
+.hub-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hub-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:inherit;transition:all .15s ease;display:flex;flex-direction:column;gap:3px}
+.hub-card:hover{border-color:var(--terracota);transform:translateY(-1px)}
+.hub-card b{font-size:13.5px;color:var(--ink)}
+.hub-card span{font-size:11.5px;color:var(--muted);line-height:1.2}
+
+/* Controles rápidos de la K2 */
+.k2-quick-ctrls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+.k2-btn-act{background:var(--card);border:1px solid var(--line);color:var(--ink);padding:7px 12px;border-radius:8px;font:600 13px var(--f);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.k2-btn-act:hover{border-color:var(--terracota);background:rgba(255,255,255,0.08)}
+.k2-btn-act.warn{color:var(--bad-ink);border-color:var(--bad)}
+.k2-btn-act.ok{color:var(--ok-ink);border-color:var(--ok)}
+
+/* Vista embebida de Ayünka Studio */
+.studio-frame-wrap{width:100%;height:calc(100vh - 85px);border:0;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}
+.studio-bar{background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;justify-content:space-between;align-items:center}
+.studio-frame-wrap iframe{flex:1;width:100%;border:0}
+.studio-frame-wrap.fullscreen{position:fixed;inset:0;width:100vw;height:100vh;z-index:99999;border-radius:0;border:0}
+.studio-frame-wrap.fullscreen .studio-bar{background:var(--card);padding:4px 12px;justify-content:flex-end;box-shadow:0 2px 10px rgba(0,0,0,0.3)}
+.studio-frame-wrap.fullscreen .studio-bar .fs-izq,.studio-frame-wrap.fullscreen .studio-bar .fs-nueva{display:none}
+.studio-frame-wrap.fullscreen #btn-fs-studio{min-height:44px;padding:0 18px}
+
+/* Tokens «Acuarela Silvestre» (spec §5, contrastes medidos ahí) */
+:root{
+  --f:'Outfit',system-ui,sans-serif;--f-marca:'Sacramento',cursive;
+  --rosa:#E39B96;--terracota:#C27A4E;--mostaza:#D2A14E;--carbon:#2F3A40;
+  --bg:#ECE6DA;--card:#F8F4EC;--ink:#2F3A40;--muted:#4E6676;--line:#DCD3C4;--line-strong:#A99E8C;--track:#E3DACB;
+  --run:#3F5A6B;--on-run:#fff;--run-ink:#3F5A6B;
+  --heat:#8E4F28;--on-heat:#fff;--heat-ink:#8E4F28;
+  --need:#D2A14E;--on-need:#2F3A40;--need-ink:#80591A;
+  --ok:#3E7A5A;--on-ok:#fff;--ok-ink:#3E7A5A;
+  --bad:#A8403A;--on-bad:#fff;--bad-ink:#A8403A;
+}
+:root[data-theme=dark]{
+  --bg:#1F272B;--card:#2F3A40;--ink:#ECE6DA;--muted:#B3BDC2;--line:#44525A;--line-strong:#6B7C86;--track:#3A474E;
+  --run:#9FB6C4;--on-run:#2F3A40;--run-ink:#9FB6C4;
+  --heat:#DB946A;--on-heat:#2F3A40;--heat-ink:#DB946A;
+  --need:#D2A14E;--on-need:#2F3A40;--need-ink:#D2A14E;
+  --ok:#7DBF98;--on-ok:#2F3A40;--ok-ink:#7DBF98;
+  --bad:#EC8E86;--on-bad:#2F3A40;--bad-ink:#EC8E86;
+}
+@media (prefers-color-scheme:dark){
+  :root[data-theme=auto]{
+    --bg:#1F272B;--card:#2F3A40;--ink:#ECE6DA;--muted:#B3BDC2;--line:#44525A;--line-strong:#6B7C86;--track:#3A474E;
+    --run:#9FB6C4;--on-run:#2F3A40;--run-ink:#9FB6C4;
+    --heat:#DB946A;--on-heat:#2F3A40;--heat-ink:#DB946A;
+    --need:#D2A14E;--on-need:#2F3A40;--need-ink:#D2A14E;
+    --ok:#7DBF98;--on-ok:#2F3A40;--ok-ink:#7DBF98;
+    --bad:#EC8E86;--on-bad:#2F3A40;--bad-ink:#EC8E86;
+  }
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;font:16px/1.45 var(--f);color:var(--ink);background:var(--bg)}
+:focus-visible{outline:3px solid var(--run);outline-offset:2px}
+
+/* Estado → color: siempre con forma de insignia y palabra (spec §6, §14) */
+.s-run{--sc:var(--run);--on-sc:var(--on-run);--sc-ink:var(--run-ink)}
+.s-first{--sc:var(--need);--on-sc:var(--on-need);--sc-ink:var(--run-ink)}
+.s-heat{--sc:var(--heat);--on-sc:var(--on-heat);--sc-ink:var(--heat-ink)}
+.s-chip,.s-paused{--sc:var(--need);--on-sc:var(--on-need);--sc-ink:var(--need-ink)}
+.s-ok{--sc:var(--ok);--on-sc:var(--on-ok);--sc-ink:var(--ok-ink)}
+.s-bad{--sc:var(--bad);--on-sc:var(--on-bad);--sc-ink:var(--bad-ink)}
+.s-idle,.s-off,.s-cancel{--sc:var(--line-strong);--on-sc:var(--card);--sc-ink:var(--muted)}
+
+.app{container-type:inline-size;max-width:1440px;margin:0 auto;padding:12px 16px 32px;font-variant-numeric:tabular-nums}
+.top{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+.brand{display:flex;align-items:center;gap:8px;margin-right:auto;min-width:0}
+.flor{width:30px;height:30px;flex:none}
+.logo{font:400 36px/1 var(--f-marca);color:var(--ink)}
+.logo::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--terracota);margin-left:4px}
+.sub{color:var(--muted);font-size:15px}
+.fresh{min-height:48px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font:14px var(--f);white-space:nowrap;cursor:pointer}
+.fresh.warn{color:var(--need-ink);border-color:currentColor}
+.fresh.bad{color:var(--bad-ink);border-color:currentColor;font-weight:700}
+.iconbtn{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+@container (max-width:420px){.sub{display:none}.fresh{padding:0 10px}}
+
+.stale{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:14px;border-radius:14px;border:2px solid var(--bad);background:var(--card)}
+.stale svg{color:var(--bad-ink);flex:none}
+.stale p{margin:0}
+.stale button{margin-top:10px;min-height:48px;padding:0 16px;border-radius:12px;border:0;background:var(--ink);color:var(--card);font:700 16px var(--f);cursor:pointer}
+
+/* Página: una columna en el teléfono; desde 1000 px, columna lateral de 380 px (spec §4) */
+.page{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.main{container-type:inline-size;container-name:main;display:grid;gap:16px;min-width:0}
+.rail{display:grid;gap:22px;min-width:0;align-content:start}
+@container (min-width:1000px){
+  .page{grid-template-columns:minmax(0,1fr) 380px;column-gap:24px;row-gap:22px;align-items:start;
+    grid-template-areas:"now now" "main rail" "jobs rail" "tools rail" "foot rail";grid-template-rows:auto auto auto auto 1fr}
+  .now{grid-area:now}.main{grid-area:main}.rail{grid-area:rail}.jobs-sec{grid-area:jobs}.tools-sec{grid-area:tools}.foot{grid-area:foot}
+}
+
+/* Franja «Ahora» (§8) */
+.now{display:flex;gap:12px;align-items:center;min-height:72px;padding:12px 16px 12px 18px;border-radius:18px;background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden}
+.now::before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--sc,var(--line-strong))}
+.now h2{font:800 22px/1.15 var(--f);margin:0;letter-spacing:-.01em}
+.now p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.now .badge{width:40px;height:40px}
+.now.fill{background:var(--sc);color:var(--on-sc);border:3px solid var(--carbon)}
+:root[data-theme=dark] .now.fill{border-color:var(--sc)}
+@media (prefers-color-scheme:dark){:root[data-theme=auto] .now.fill{border-color:var(--sc)}}
+.now.fill p{color:inherit;opacity:.92}
+.now.fill::before{display:none}
+.now.fill .badge{background:var(--on-sc);color:var(--sc)}
+.now.alarm{border:2px solid var(--bad)}
+.now.alarm::before{background:var(--bad)}
+.now.alarm h2{color:var(--bad-ink)}
+.now.alarm .badge{background:var(--bad);color:var(--on-bad);border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.now a{color:inherit;font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+
+.badge{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--sc);color:var(--on-sc)}
+.s-heat .badge,.s-chip .badge,.s-paused .badge{border-radius:10px}
+.s-bad .badge,.s-cancel .badge{border-radius:0;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.s-idle .badge{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 2px var(--line-strong)}
+.s-off .badge{background:transparent;color:var(--muted);border:2px dashed var(--line-strong)}
+
+/* Tarjeta */
+.cards{display:grid;gap:16px}
+@container main (min-width:760px){.cards.n2{grid-template-columns:1fr 1fr}}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;overflow:hidden;min-width:0}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--sc)}
+.card.s-idle::before{background:var(--line)}
+.card.s-bad{border:2px solid var(--bad)}
+.card.s-off{border:2px dashed var(--line-strong)}
+.card.s-chip{background:var(--need);color:var(--carbon);border:3px solid var(--carbon);--muted:#4A3A30;--track:rgba(47,58,64,.18);--ink:var(--carbon);--sc-ink:var(--carbon);--line-strong:var(--carbon);animation:llamada 2s ease-in-out 3}
+@keyframes llamada{0%,100%{box-shadow:0 0 0 0 rgba(210,161,78,0)}50%{box-shadow:0 0 0 10px rgba(210,161,78,.5)}}
+.head{display:flex;align-items:center;gap:12px}
+.head .t{flex:1;min-width:0}
+.head h3{font:800 23px/1.05 var(--f);margin:0;overflow-wrap:anywhere}
+.state{margin:2px 0 0;font-weight:700;font-size:15px;color:var(--sc-ink)}
+.file{margin:10px 0 0;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.file em{font-style:normal;font-weight:700;font-size:12px;padding:1px 7px;border-radius:6px;border:1px solid var(--line-strong);color:var(--muted);margin-left:6px;vertical-align:2px}
+.lead{margin:8px 0 0;font-size:17px}
+.shout{font:800 30px/1.05 var(--f);margin:12px 0 2px;color:var(--sc-ink);letter-spacing:-.01em}
+.raw{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--bg);font:13px/1.4 ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere}
+
+/* Cámara (§7) */
+.cam{position:relative;display:block;width:100%;aspect-ratio:16/9;margin:12px 0 0;padding:0;border:0;border-radius:14px;overflow:hidden;background:#15191c;cursor:zoom-in;color:#ECE6DA;font:inherit;text-align:left}
+.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cam img:not([src]),.cam img[src=""]{display:none}
+.cam .live{position:absolute;top:8px;left:8px;padding:3px 10px;border-radius:999px;background:rgba(47,58,64,.72);color:#ECE6DA;font-size:13px;font-weight:600}
+.cam .live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--rosa);margin-right:6px;vertical-align:1px}
+.cam .live.old{background:var(--mostaza);color:var(--carbon)}
+.cam .live.old i{display:none}
+.cam .zoom{position:absolute;right:8px;bottom:8px;min-width:48px;min-height:40px;display:grid;place-items:center;padding:0 12px;border-radius:12px;background:rgba(47,58,64,.72);font-size:14px;font-weight:700}
+.cam .cinta{position:absolute;left:8px;bottom:8px;padding:6px 12px;border-radius:10px;background:var(--mostaza);color:var(--carbon);font-weight:800;font-size:15px}
+.cam .nada{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:#B3BDC2;text-align:center;padding:8px}
+.cam.small{width:min(40%,320px);margin:0;flex:none}
+.cam.small .zoom{min-height:30px;font-size:12px;right:4px;bottom:4px;padding:0 8px}
+.cam.small .live{font-size:11px;padding:1px 7px;top:4px;left:4px}
+.cam.small .nada{font-size:12px}
+.cam.nosignal{display:grid;place-items:center;border:2px dashed var(--line-strong);background:var(--bg);color:var(--muted);cursor:default}
+.idlebody{display:flex;gap:14px;align-items:flex-start;margin-top:12px}
+.idlebody>div{flex:1;min-width:0}
+.idlebody .lead{margin:0}
+
+/* Números y tira */
+.nums{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:14px 0 0}
+.pct{font:800 50px/.9 var(--f);letter-spacing:-.02em}
+.pct small{font-size:24px}
+.eta{text-align:right;display:grid}
+.eta small{font-size:14px;color:var(--muted)}
+.eta b{font:800 25px/1.1 var(--f)}
+.tira{position:relative;height:16px;border-radius:8px;background:var(--track);margin:28px 0 2px}
+.tira .fill{position:absolute;inset:0 auto 0 0;border-radius:8px;background:var(--run);min-width:6px}
+.s-chip .tira .fill{background:var(--carbon)}
+.s-paused .tira .fill{background:var(--muted)}
+.s-bad .tira .fill,.s-off .tira .fill{background:var(--line-strong)}
+.mark{position:absolute;top:-7px;bottom:-7px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px}
+.mark span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding-bottom:2px;line-height:0}
+.mark.done{opacity:.45}
+.chipline{display:flex;gap:8px;align-items:center;margin:12px 0 0;font-size:17px}
+.chipline svg{flex:none}
+.chipline.soon{color:var(--need-ink);font-weight:700}
+.chipline.none{color:var(--muted);font-size:15px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}
+.pair div{background:var(--bg);border-radius:10px;padding:8px 10px}
+.s-chip .pair div{background:rgba(255,255,255,.45)}
+.pair dt{font-size:13px;color:var(--muted)}
+.pair dd{margin:0;font-weight:700;font-size:18px}
+.pair dd small{font-weight:400;color:var(--muted);font-size:14px}
+.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin:10px 0 0;font-size:14px;color:var(--muted)}
+@container main (min-width:760px){
+  .cards:not(.n2) .stats{display:grid;grid-template-columns:auto auto minmax(0,1fr) minmax(0,1.2fr);gap:8px 24px;align-items:end}
+  .cards:not(.n2) .stats .nums{display:contents}
+  .cards:not(.n2) .stats .eta{text-align:left}
+  .cards:not(.n2) .stats .chipline,.cards:not(.n2) .stats .pair{margin:0}
+}
+/* Calentando: medidores (§6) */
+.gauges{display:grid;gap:10px;margin:14px 0 0}
+.gauge{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline}
+.gauge b{font:800 22px var(--f)}
+.gauge span{color:var(--muted);font-size:14px}
+.gauge .gt{grid-column:1/-1;height:10px;border-radius:5px;background:var(--track);overflow:hidden}
+.gauge .gt i{display:block;height:100%;background:var(--terracota);border-radius:5px}
+.gauge.done .gt i{background:var(--ok)}
+
+.fanwarn{display:flex;gap:10px;margin:14px 0 0;padding:12px;border-radius:12px;border:2px solid var(--bad);font-size:15px}
+.fanwarn svg{color:var(--bad-ink);flex:none}
+.fanwarn b{display:block;font-size:16px;color:var(--bad-ink)}
+.act{display:flex;align-items:center;justify-content:center;min-height:56px;margin:14px 0 0;border-radius:14px;font:800 18px var(--f);text-decoration:none;background:var(--ink);color:var(--card)}
+.s-chip .act{background:var(--carbon);color:var(--mostaza)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.lnk{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line-strong);color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+
+/* Filas cortas (varias impresoras, variante B) */
+.row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;border:1px solid var(--line);background:var(--card);min-height:56px}
+.row.s-off{border:2px dashed var(--line-strong)}
+.row .cam{width:112px;margin:0;flex:none;border-radius:10px}
+.row .cam .zoom,.row .cam .live{display:none}
+.row .badge{width:30px;height:30px}
+.row b{font:800 18px var(--f)}
+.row .rs{display:block;font-weight:700;font-size:14px;color:var(--sc-ink)}
+.row .ri{display:block;font-size:14px;color:var(--muted)}
+
+/* Secciones */
+.sec h2{font:800 20px/1.2 var(--f);margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec h2 a{font:600 14px var(--f);color:var(--ink);display:inline-flex;align-items:center;min-height:44px}
+.sec h3{font-size:15px;color:var(--muted);margin:0 0 6px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.grp+.grp{margin-top:10px}
+.gh{display:flex;align-items:center;gap:10px;padding:2px 0 6px}
+.gh .sw{width:22px;height:22px}
+.gh b{flex:1;font-size:16px}
+.gh span{color:var(--muted);font-size:14px;font-weight:600}
+.sw{flex:none;width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.5px rgba(127,127,127,.6)}
+.spool{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.slot{font-weight:800;font-size:15px;min-width:2.4ch}
+.sname{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.tool{font-style:normal;font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;border:1px solid var(--line-strong);color:var(--ink);margin-left:4px;white-space:nowrap}
+.tool.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.grams{font-weight:800;font-size:17px;white-space:nowrap}
+.grams.bad{color:var(--bad-ink)}
+.sbar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.sbar i{display:block;height:100%;min-width:4px;border-radius:4px;background:var(--c);box-shadow:inset 0 0 0 1.5px rgba(127,127,127,.55)}
+.relevo{grid-column:1/-1;margin:0;color:var(--muted);font-size:14px;display:flex;gap:6px;align-items:center}
+.relevo svg{flex:none}
+.grp.alarm{border:2px solid var(--bad)}
+.alarmtxt{grid-column:1/-1;margin:0;color:var(--bad-ink);font-size:14px;font-weight:700;display:flex;gap:6px;align-items:flex-start}
+.alarmtxt svg{flex:none;margin-top:2px}
+.libres{margin:8px 2px 0;color:var(--muted);font-size:14px}
+.fil-imp+.fil-imp{margin-top:16px}
+
+.ev{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ev li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:9px 10px 9px 12px;border-radius:12px;position:relative}
+.ev li.lvl-urgente,.ev li.lvl-atencion{background:var(--card);border:1px solid var(--line)}
+.ev li.lvl-urgente::before,.ev li.lvl-atencion::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;border-radius:2px;background:var(--sc)}
+.ev .badge{width:26px;height:26px}
+.ev .tt{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev .tag{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--sc-ink);margin-right:6px}
+.ev small{grid-column:2/3;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev time{color:var(--muted);font-size:13px;white-space:nowrap}
+.ev li.lvl-urgente .tt{font-weight:700}
+.ev li.lvl-info{padding:4px 10px 4px 12px}
+.ev li.lvl-info .tt{color:var(--muted);font-size:14px}
+.ev li.lvl-info .badge{width:10px;height:10px;margin:0 8px;background:var(--line-strong);box-shadow:none;border:0}
+.ev li.lvl-info .badge svg{display:none}
+.more{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:700;font-size:14px}
+
+.tls{display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:2px 12px;align-items:center;padding:8px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.tl .poster{grid-row:1/3;position:relative;width:96px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#15191c;display:block;color:#fff;text-decoration:none}
+.tl .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tl .poster b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;text-shadow:0 1px 4px #000}
+.tl .poster small{position:absolute;right:3px;bottom:3px;padding:0 4px;border-radius:4px;background:rgba(47,58,64,.8);color:#ECE6DA;font-size:11px}
+.tl .n{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl .d{font-size:13px;color:var(--muted)}
+.tl .d a{color:var(--ink);font-weight:700;display:inline-flex;min-height:44px;align-items:center}
+
+.jobs{list-style:none;margin:0;padding:0}
+.jobs li{display:grid;grid-template-columns:minmax(0,1fr) auto 48px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.jobs .jn{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jobs .jn small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.jobs .jr{text-align:right;font-size:13px;color:var(--muted)}
+.jobs .jr b{color:var(--ink);font-size:15px}
+.jobs .pl{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tool-btn{display:flex;flex-direction:column;justify-content:center;min-height:72px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+.tool-btn b{font:800 16px var(--f)}
+.tool-btn span{font-size:13px;color:var(--muted)}
+.box{display:flex;gap:10px;align-items:flex-start;padding:14px;border-radius:14px;border:1.5px dashed var(--line-strong);color:var(--muted)}
+.box svg{flex:none}
+.box p{margin:0}
+.box a{color:var(--ink);font-weight:700}
+.box.bad{border:2px solid var(--bad);color:var(--ink)}
+.box.bad svg{color:var(--bad-ink)}
+.foot{margin:0;color:var(--muted);font-size:14px}
+.loading{color:var(--muted);padding:40px 0;text-align:center}
+
+/* Visor ampliado (§7) */
+dialog#visor{width:min(96vw,1400px);max-width:none;padding:0;border:0;border-radius:16px;background:#1b2023;color:#ECE6DA;font-family:var(--f)}
+dialog#visor::backdrop{background:rgba(20,24,27,.85)}
+.vtop{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px}
+.vtop b{font:800 20px var(--f)}
+.vtop span{flex:1;color:#B3BDC2;font-size:14px}
+.vtop button{min-height:48px;padding:0 18px;border-radius:12px;border:1px solid #6B7C86;background:transparent;color:inherit;font:700 16px var(--f);cursor:pointer}
+.vimg{position:relative;aspect-ratio:16/9;max-height:78vh;margin:0 auto;background:#000}
+.vimg img{width:100%;height:100%;object-fit:contain;display:block}
+.vfoot{padding:4px 16px 10px}
+.vfoot a{display:inline-flex;align-items:center;min-height:48px;color:#9FB6C4;font-weight:700}
+
+/* Escritorio: van al final para ganarle a las reglas base de arriba */
+@container (min-width:1000px){
+  .now h2{display:inline}.now p{display:inline;margin:0 0 0 12px}
+  .tools{grid-template-columns:repeat(5,1fr)}
+}
+
+@media (prefers-reduced-motion:reduce){.card.s-chip{animation:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app"><p class="loading">Cargando el taller…</p></div>
+<dialog id="visor" aria-label="Cámara ampliada">
+  <div class="vtop"><b id="vn"></b><span id="vs"></span><button type="button" data-cerrar autofocus>Cerrar</button></div>
+  <div class="vimg"><img id="vi" alt=""></div>
+  <div class="vfoot"><a id="vf" href="#">Abrir Fluidd (video y control)</a></div>
+</dialog>
+<script>
+'use strict';
+const API='/api/tablero', REFRESCO=10e3, FOTO_ACTIVA=10e3, FOTO_REPOSO=60e3, FOTO_VISOR=3e3, FOTO_VIEJA=30e3;
+const HOST=location.hostname||'mi-pi.local';
+const SPOOLMAN=`http://${HOST}:7912`, GEMMA=`http://${HOST}:8090`;
+const TEMAS=['auto','light','dark'], TEMA_TXT={auto:'tema del sistema',light:'claro',dark:'oscuro'}, TEMA_ICO={auto:'◐',light:'☀',dark:'☾'};
+
+let CAMARA_OK=null, TIENDAS_OK=null, SIN_ASISTENTE=false;
+let datos=null, recibido=0, fallando=false, ordenPrevio=null, firmaPrevia='', necesidadPrevia=null, cargando=false;
+let tema=localStorage.getItem('tablero-tema'); if(!TEMAS.includes(tema))tema='auto';
+/* Fotos de la cámara: se bajan como blob y el <img> cambia solo cuando la nueva llegó (sin parpadeo al repintar) */
+const FOTOS={}; let visorDe=null;
+
+/* ===== Utilidades ===== */
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=u=>/^https?:\/\//i.test(String(u||''))||/^\/[^/]/.test(String(u||''))?esc(u):'#';
+const I={
+  play:'<path d="M8 5v14l11-7z"/>',
+  pause:'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',
+  check:'<path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/>',
+  x:'<path d="M18.3 5.7l-1.4-1.4L12 9.2 7.1 4.3 5.7 5.7 10.6 12l-4.9 4.9 1.4 1.4 4.9-4.9 4.9 4.9 1.4-1.4-4.9-4.9z"/>',
+  chip:'<path fill-rule="evenodd" d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm2 5v8h6V8z"/>',
+  idle:'<circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/>',
+  off:'<circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M5.5 18.5 18.5 5.5" stroke="currentColor" stroke-width="2.4"/>',
+  warn:'<path fill-rule="evenodd" d="M12 2 1 21h22zm-1 7h2v6h-2zm0 8h2v2h-2z"/>',
+  heat:'<path d="M10 3a2 2 0 0 1 4 0v10.3a4.5 4.5 0 1 1-4 0zm1 3v8.1a2.6 2.6 0 1 0 2 0V6z"/>',
+  eye:'<path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/>',
+  relevo:'<path d="M5 4v9a4 4 0 0 0 4 4h7l-3 3 1.4 1.4L20.8 16l-5.4-5.4L14 12l3 3H9a2 2 0 0 1-2-2V4z"/>'
+};
+const svg=(k,s=22)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="currentColor" aria-hidden="true">${I[k]}</svg>`;
+const FLOR='<svg class="flor" viewBox="0 0 32 32" aria-hidden="true"><g fill="#E39B96"><circle cx="16" cy="8" r="6"/><circle cx="24" cy="14" r="6"/><circle cx="21" cy="23" r="6"/><circle cx="11" cy="23" r="6"/><circle cx="8" cy="14" r="6"/></g><circle cx="16" cy="16" r="4.5" fill="#D2A14E"/></svg>';
+
+const reloj=ms=>new Date(ms).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',hour12:false});
+const relojS=ms=>new Date(ms).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+function dur(s){s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor((s%3600)/60);return h?`${h} h ${String(m).padStart(2,'0')} min`:`${Math.max(m,1)} min`;}
+const mmss=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
+function cuando(ms){const d=new Date(ms),n=new Date(),ay=new Date(n);ay.setDate(n.getDate()-1);
+  if(d.toDateString()===n.toDateString())return reloj(ms);
+  if(d.toDateString()===ay.toDateString())return `ayer ${reloj(ms)}`;
+  return `${d.toLocaleDateString('es-CL',{day:'numeric',month:'short'})} ${reloj(ms)}`;}
+/* nombre limpio: sin .gcode ni el sufijo del laminador (spec §12, al final) */
+const SUFIJO=/_(PLA\+?|PETG|ABS|ASA|TPU)[^_]*_(\d+h)?\d+m(\d+s)?$/i;  /* la hora es opcional: «Autos Leon_PLA_40m3s» */
+const base=f=>String(f||'').replace(/\.gcode$/i,'').replace(SUFIJO,'');
+const material=f=>{const m=String(f||'').replace(/\.gcode$/i,'').match(SUFIJO);return m?m[1].toUpperCase():'';};
+const slug=n=>String(n).toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const pct=p=>Math.floor((p||0)*100);
+const gen=()=>datos.generado*1000;
+const en=s=>gen()+s*1000;
+const hace=ts=>(Date.now()-ts*1000)/1000;
+const imp=n=>(datos.impresoras||[]).find(p=>p.nombre===n)||{};
+
+/* nombre del color para la cabecera del grupo y «no hay otro blanco» */
+const COLORES=[['negro','#141414'],['blanco','#F5F5F5'],['gris','#8A8A8A'],['rojo','#D32F2F'],['naranjo','#F57C00'],['amarillo','#FBC02D'],
+  ['verde','#388E3C'],['azul','#1976D2'],['celeste','#81D4FA'],['morado','#7B1FA2'],['rosado','#F48FB1'],['café','#6D4C41'],['beige','#D7CCB0']];
+const rgb=h=>[1,3,5].map(i=>parseInt(String(h).slice(i,i+2),16));
+const dist=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]);};
+const nombreColor=h=>/^#[0-9a-f]{6}$/i.test(h||'')?COLORES.reduce((m,c)=>dist(h,c[1])<dist(h,m[1])?c:m)[0]:'sin color';
+const Mayus=t=>t.charAt(0).toUpperCase()+t.slice(1);
+
+/* ===== Cámara (§7) ===== */
+const activa=p=>!!p.fase||['printing','chip','paused','complete','error'].includes(p.estado);
+function fotoUrl(c){c=String(c);return c+(c.includes('?')?'&':'?')+'t='+Date.now();}
+function liveTxt(n){const f=FOTOS[n];if(!f||!f.ts)return {txt:'Conectando…',old:false};
+  return Date.now()-f.ts>FOTO_VIEJA?{txt:`Foto de las ${relojS(f.ts)}`,old:true}:{txt:`EN VIVO · ${relojS(f.ts)}`,old:false};}
+function cam(p,size){
+  if(CAMARA_OK!==true)return '';
+  if(p.estado==='offline')return `<div class="cam ${size} nosignal">Sin señal</div>`;
+  if(!p.camara)return '';
+  const f=FOTOS[p.nombre]||{}, l=liveTxt(p.nombre);
+  const hora=f.ts?`foto de las ${relojS(f.ts)}`:'sin foto todavía';
+  const cinta=p.primera_capa&&size==='big'?'<span class="cinta">Primera capa · mírala</span>':'';
+  return `<button type="button" class="cam ${size}" data-cam="${esc(p.nombre)}" aria-label="Cámara de ${esc(p.nombre)}, ${hora}. Toca para ampliar.">`
+    +`<img data-foto="${esc(p.nombre)}" ${f.url?`src="${f.url}"`:''} alt="Cámara de ${esc(p.nombre)}, ${hora}">`
+    +(f.error&&!f.url?`<span class="nada">Cámara sin señal</span>`:'')
+    +`<span class="live ${l.old?'old':''}" data-live="${esc(p.nombre)}"><i></i>${esc(l.txt)}</span>${cinta}<span class="zoom">⤢ Ampliar</span></button>`;
+}
+async function pedirFoto(p){
+  const f=FOTOS[p.nombre]||(FOTOS[p.nombre]={});
+  if(f.pidiendo)return;f.pidiendo=true;f.pedida=Date.now();
+  try{
+    const r=await fetch(fotoUrl(p.camara),{cache:'no-store'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const b=await r.blob();
+    // go2rtc a veces contesta 200 vacío (el filtro nítido falla una de cada tantas): se queda la foto anterior
+    if(b.size<5000)throw new Error('foto vacía');
+    await createImageBitmap(b).then(x=>x.close&&x.close());
+    const viejo=f.url;f.url=URL.createObjectURL(b);f.ts=Date.now();f.error=false;
+    document.querySelectorAll(`img[data-foto="${CSS.escape(p.nombre)}"]`).forEach(i=>{i.src=f.url;i.alt=`Cámara de ${p.nombre}, foto de las ${relojS(f.ts)}`;});
+    document.querySelectorAll(`.cam[data-cam="${CSS.escape(p.nombre)}"] .nada`).forEach(e=>e.remove());
+    if(visorDe===p.nombre){document.getElementById('vi').src=f.url;}
+    if(viejo)setTimeout(()=>URL.revokeObjectURL(viejo),2000);
+  }catch(e){f.error=true;}
+  finally{f.pidiendo=false;relojes();}
+}
+function fotos(){
+  if(!datos||document.hidden||CAMARA_OK!==true)return;
+  for(const p of datos.impresoras||[]){
+    if(!p.camara||p.estado==='offline')continue;
+    const f=FOTOS[p.nombre]||{}, cada=visorDe===p.nombre?FOTO_VISOR:activa(p)?FOTO_ACTIVA:FOTO_REPOSO;
+    if(!f.pedida||Date.now()-f.pedida>=cada)pedirFoto(p);
+  }
+}
+function relojes(){
+  document.querySelectorAll('[data-live]').forEach(e=>{const l=liveTxt(e.dataset.live);e.innerHTML=`<i></i>${esc(l.txt)}`;e.classList.toggle('old',l.old);});
+  if(visorDe){const f=FOTOS[visorDe]||{};document.getElementById('vs').textContent=(f.ts?`foto de las ${relojS(f.ts)}`:'sin foto todavía')+' · se renueva cada 3 s';}
+}
+const visor=document.getElementById('visor');
+function abrirVisor(n){
+  const p=imp(n), f=FOTOS[n]||{};visorDe=n;
+  document.getElementById('vn').textContent=n;
+  const vi=document.getElementById('vi');if(f.url)vi.src=f.url;vi.alt=`Cámara de ${n}`;
+  document.getElementById('vf').href=url(p.fluidd);
+  relojes();visor.showModal();if(p.camara)pedirFoto(p);
+}
+visor.addEventListener('close',()=>{visorDe=null;});
+
+/* ===== Piezas de la tarjeta ===== */
+const ST={printing:['Imprimiendo','play','s-run'],chip:['Pausa del chip','chip','s-chip'],paused:['En pausa','pause','s-paused'],
+  complete:['Lista','check','s-ok'],cancelled:['Cancelada','x','s-cancel'],error:['Error','x','s-bad'],
+  offline:['No responde','off','s-off'],idle:['Libre','idle','s-idle'],calentando:['Calentando','heat','s-heat']};
+const st=p=>ST[p.fase?'calentando':p.estado]||ST.idle;
+function tira(p){
+  const c=p.chip&&p.chip.frac!=null?p.chip:null;
+  const mark=c?`<span class="mark ${c.estado==='pasado'?'done':''}" style="left:${(c.frac*100).toFixed(2)}%"><span>${svg('chip',16)}</span></span>`:'';
+  return `<div class="tira" role="img" aria-label="Avance ${pct(p.progreso)} %${c?`, pausa del chip al ${Math.round(c.frac*100)} %`:''}"><span class="fill" style="width:${((p.progreso||0)*100).toFixed(2)}%"></span>${mark}</div>`;
+}
+const numeros=(p,der)=>`<div class="nums"><span class="pct">${pct(p.progreso)}<small>%</small></span><span class="eta">${der}</span></div>`;
+function lineaChip(p){
+  const c=p.chip||{};
+  if(c.estado==='calculando')return `<p class="chipline none">${svg('chip',18)} Buscando la pausa del chip en el archivo…</p>`;
+  if(c.estado==='sin'||!c.estado)return `<p class="chipline none">Este archivo no tiene pausa de chip</p>`;
+  if(c.estado==='pasado')return `<p class="chipline none">${svg('check',18)} Chip puesto en la capa ${esc(c.capa)}</p>`;
+  if(c.t_s==null)return `<p class="chipline none">${svg('chip',18)} Chip en la capa ${esc(c.capa)}, calculando cuándo</p>`;
+  const pronto=c.t_s<=600;
+  return `<p class="chipline ${pronto?'soon':''}">${svg('chip',20)}<span>Chip en <b>${dur(c.t_s)}</b>, a las ${reloj(en(c.t_s))}${pronto?'. Ve acercándote.':''}</span></p>`;
+}
+function temps(p){
+  if(!p.boquilla)return '';
+  const t=([a,o])=>o>0?`${Math.round(a)} <small>/ ${Math.round(o)} °C</small>`:`${Math.round(a)} °C <small>apagada</small>`;
+  return `<dl class="pair"><div><dt>Boquilla</dt><dd>${t(p.boquilla)}</dd></div><div><dt>Cama</dt><dd>${t(p.cama)}</dd></div></dl>`;
+}
+function medidor(nombre,[a,o]){
+  if(!(o>0))return `<div class="gauge"><span>${nombre}</span><span>apagada</span><b>${Math.round(a)} °C</b><span></span></div>`;
+  const pc=Math.max(0,Math.min(100,Math.round(a/o*100))), ok=Math.abs(a-o)<=5;
+  return `<div class="gauge ${ok?'done':''}"><span>${nombre}</span><span>${ok?'lista':`faltan ${Math.round(Math.abs(o-a))}°`}</span><b>${Math.round(a)} → ${Math.round(o)} °C</b><span></span><span class="gt"><i style="width:${pc}%"></i></span></div>`;
+}
+const listos=p=>[p.boquilla,p.cama].every(([a,o])=>!(o>0)||Math.abs(a-o)<=5);
+const avisoFan=p=>p.fan2>0?`<p class="fanwarn">${svg('warn',22)}<span><b>Ventilador lateral encendido</b>fan2 está al ${Math.round(p.fan2*100)} % y debe estar en 0. Apágalo en Fluidd.</span></p>`:'';
+const boton=(txt,p)=>`<a class="act" href="${url(p.fluidd)}">${txt}</a>`;
+const haceTxt=ts=>ts?` hace ${dur(hace(ts))}`:'';
+const archivo=p=>p.archivo?`<p class="file">${esc(base(p.archivo))}${material(p.archivo)?`<em>${esc(material(p.archivo))}</em>`:''}</p>`:'';
+const tlLink=(tl,txt)=>tl&&(tl.video||tl.fotos)?`<a class="lnk" href="${url(tl.video||tl.fotos)}">${svg('play',18)} ${txt}${tl.video&&tl.dur_video_s?` · ${mmss(tl.dur_video_s)}`:''}</a>`:'';
+
+function tarjeta(p){
+  const [w,ico,cls]=st(p);let b='';
+  const fin=p.termino||{};
+  if(p.fase==='calentando'){
+    const prep=!p.archivo&&p.ocupada&&listos(p);
+    b=`<p class="shout">${prep?'Preparando para empezar':'Calentando para empezar'}</p>`
+      +(p.archivo?archivo(p):`<p class="lead">${p.ocupada?'Prepara la impresión: nivela la cama y limpia la boquilla.':'Calentando sin trabajo (¿precalentado a mano?)'}</p>`)
+      +cam(p,'big')+`<div class="gauges">${medidor('Boquilla',p.boquilla)}${medidor('Cama',p.cama)}</div>`
+      +`<p class="meta"><span>Después viene la primera capa: mírala en la cámara.</span></p>`;
+  }else switch(p.estado){
+    case 'printing':{
+      const capa=p.capas?`<span>Capa ${esc(p.capa)} de ${esc(p.capas)}</span>`:'';
+      const ctrls=`<div class="k2-quick-ctrls">
+        <button type="button" class="k2-btn-act" onclick="pausarImpresionK2()">⏸️ Pausar</button>
+        <button type="button" class="k2-btn-act" onclick="cancelarImpresionK2()">⏹️ Cancelar</button>
+        ${p.fan2>0?`<button type="button" class="k2-btn-act warn" onclick="apagarFan2K2()">💨 Apagar ventilador lateral</button>`:''}
+      </div>`;
+      b=archivo(p)+cam(p,'big')+`<div class="stats">${numeros(p,`<small>termina</small><b>${p.eta_s!=null?reloj(en(p.eta_s)):'calculando'}</b>${p.eta_s!=null?`<small>en ${dur(p.eta_s)}</small>`:''}`)}${lineaChip(p)}${temps(p)}</div>`
+        +tira(p)+ctrls+`<p class="meta">${capa}<span>Lleva ${dur(p.duracion)}</span></p>`+avisoFan(p);break;}
+    case 'chip':
+      b=`<p class="shout">Pon el chip</p><p class="lead">Paró en la capa ${esc((p.chip||{}).capa)} y te espera${haceTxt(p.desde)}. Pon el chip NFC y reanuda.</p>`
+        +archivo(p)+cam(p,'big')+numeros(p,`<small>después del chip</small><b>${p.eta_s!=null?dur(p.eta_s)+' más':'calculando'}</b>`)+tira(p)+boton('Reanudar en Fluidd',p);break;
+    case 'paused':{
+      const c=p.chip||{};
+      b=`<p class="lead">No es la pausa del chip: quedó en pausa${haceTxt(p.desde)}.${c.estado==='pendiente'?` El chip viene en la capa ${esc(c.capa)}.`:''}</p>`
+        +(p.mensaje?`<p class="raw">${esc(p.mensaje)}</p>`:'')+archivo(p)+cam(p,'big')
+        +numeros(p,`<small>quedan</small><b>${p.eta_s!=null?dur(p.eta_s):'calculando'}</b>`)+tira(p)+temps(p)+boton('Revisar en Fluidd',p);break;}
+    case 'complete':
+      b=`<p class="shout">Lista para sacar</p>`+(fin.fin?`<p class="lead">Terminó a las ${reloj(fin.fin*1000)}, hace ${dur(hace(fin.fin))}.</p>`:'')+archivo(p)+cam(p,'big')
+        +`<dl class="pair"><div><dt>Duró</dt><dd>${dur(fin.duracion||p.duracion)}</dd></div><div><dt>Usó</dt><dd>${fin.gramos!=null?Math.round(fin.gramos)+' g':'<small>sin descontar aún</small>'}</dd></div></dl>`
+        +(p.cama&&p.cama[0]<45?`<p class="meta"><span>La cama bajó de 45 °C: la pieza se despega fácil.</span></p>`:`<p class="meta"><span>La cama está a ${Math.round((p.cama||[0])[0])} °C: espera a que baje de 45 °C.</span></p>`)
+        +`<div class="links">${tlLink(fin.timelapse,'Ver timelapse')}</div>`;break;
+    case 'error':
+      b=`<p class="shout">Se detuvo con error</p><p class="lead">Al ${pct(p.progreso)} %${p.desde?`, a las ${reloj(p.desde*1000)}`:''}. Mira la cámara y revísala en Fluidd antes de volver a imprimir.</p>`
+        +(p.mensaje?`<p class="raw">${esc(p.mensaje)}</p>`:'')+archivo(p)+cam(p,'big')+temps(p)+boton('Ver el error en Fluidd',p);break;
+    case 'cancelled':
+      b=`<div class="idlebody"><div><p class="lead">Se canceló al ${pct(p.progreso)} %${fin.fin?`, a las ${reloj(fin.fin*1000)}`:''}.${fin.gramos!=null?` Se descontaron ${Math.round(fin.gramos)} g.`:''}</p>${archivo(p)}</div>${cam(p,'small')}</div>`+temps(p);break;
+    case 'offline':
+      b=`<p class="lead">${p.visto?`Sin respuesta desde las ${reloj(p.visto*1000)}, hace ${dur(hace(p.visto))}.`:'No responde.'} Revisa que esté prendida y en el wifi.</p>`
+        +cam(p,'big')+(p.imprimia?`<p class="raw">Lo último que se supo: imprimía ${esc(base(p.archivo))}.</p>`:'')+boton('Probar en Fluidd',p);break;
+    default:{
+      const u=p.ultimo, tl=u?((datos.trabajos||[]).find(j=>j.impresora===p.nombre&&j.archivo===u.archivo&&j.fin===u.fin)||{}).timelapse:null;
+      b=`<div class="idlebody"><div><p class="lead">Lista para el próximo trabajo.</p>${u?`<p class="meta" style="justify-content:flex-start"><span>Último: ${esc(base(u.archivo))}, terminó ${cuando(u.fin*1000)}</span></p>`:''}${tl?`<div class="links">${tlLink(tl,'Timelapse')}</div>`:''}</div>${cam(p,'small')}</div>`+temps(p);}
+  }
+  return `<article class="card ${cls}" id="imp-${slug(p.nombre)}"><header class="head"><span class="badge">${svg(ico)}</span><div class="t"><h3>${esc(p.nombre)}</h3><p class="state">${p.primera_capa?'Imprimiendo · primera capa':w}</p></div></header>${b}</article>`;
+}
+function fila(p){
+  const [w,ico,cls]=st(p);
+  const info=p.estado==='idle'?(p.ultimo&&p.ultimo.fin?`Libre desde ${cuando(p.ultimo.fin*1000)}`:'Lista para el próximo trabajo')
+    :(p.visto?`Sin respuesta desde ${cuando(p.visto*1000)}`:'Sin respuesta');
+  return `<article class="row ${cls}" id="imp-${slug(p.nombre)}">${p.estado!=='offline'?cam(p,'small'):''}<span class="badge">${svg(ico,18)}</span><span><b>${esc(p.nombre)}</b><span class="rs">${w}</span><span class="ri">${info}</span></span></article>`;
+}
+
+/* ===== Franja «Ahora» (§8): lo que viene, no lo que ya dice la tarjeta ===== */
+const NEC={chip:['Pon el chip en %','chip','s-chip','chip de %'],error:['% se detuvo con error','x','s-bad','error en %'],
+  fan:['Apaga el ventilador lateral de %','warn','s-bad','ventilador de %'],offline_activa:['% no responde','off','s-bad','% no responde'],
+  complete:['Saca la pieza de %','check','s-ok','sacar la pieza de %'],paused:['% está en pausa','pause','s-paused','% en pausa']};
+const con=(t,n)=>t.replace('%',esc(n));
+function proximoTxt(x){
+  if(!x||x.en_s==null)return '';
+  return x.que==='chip'?`chip de ${esc(x.nombre)} a las ${reloj(en(x.en_s))}`:`${esc(x.nombre)} termina a las ${reloj(en(x.en_s))}`;
+}
+function ahora(v){
+  const caja=(cls,ico,h,p)=>`<section class="now ${cls}" aria-live="polite"><span class="badge">${svg(ico)}</span><div><h2>${h}</h2>${p?`<p>${p}</p>`:''}</div></section>`;
+  if(v.tipo==='vacio')return caja('s-idle','idle','No hay impresoras configuradas','Agrégalas en /etc/ayunka/vigilante/printers.json de la Pi.');
+  if(v.tipo==='necesita'){
+    const n=v.items[0], [h,ico,cls]=NEC[n.clave];
+    const otros=v.items.slice(1).map(i=>con(NEC[i.clave][3],i.nombre));
+    let sub=otros.length?`Después: ${otros.join(', ')}`:(proximoTxt(v.proximo)?`Después: ${proximoTxt(v.proximo)}`:'');
+    if(!sub&&n.clave==='chip'){const p=imp(n.nombre);sub=`Paró en la capa ${esc((p.chip||{}).capa)}${haceTxt(p.desde)}`;}
+    return caja(`${cls} fill`,ico,con(h,n.nombre),sub);
+  }
+  if(v.tipo==='filamento'){
+    const c=nombreColor(v.color);
+    return caja('alarm','warn',`Cambia el ${c} de ${esc(v.slot)} antes de imprimir`,`Quedan ${Math.round(v.restante||0)} g y no hay otro ${c} cargado${(datos.impresoras||[]).length>1?` en ${esc(v.impresora)}`:''}`);
+  }
+  if(v.tipo==='primera_capa'){
+    const p=imp(v.nombre), c=p.chip||{};
+    const partes=[p.eta_s!=null?`Termina ${reloj(en(p.eta_s))}`:'',c.estado==='pendiente'&&c.t_s!=null?`chip a las ${reloj(en(c.t_s))}`:''].filter(Boolean);
+    return caja('s-first','eye',`Primera capa en ${esc(v.nombre)}: mírala ahora`,partes.join(' · '));
+  }
+  if(v.tipo==='calentando'){
+    const p=imp(v.nombre);
+    const sub=v.archivo?`${esc(base(v.archivo))} · después viene la primera capa`:p.ocupada?'Preparando la impresión · después viene la primera capa':'Calentando sin trabajo (¿precalentado a mano?)';
+    return caja('s-heat','heat',`${esc(v.nombre)} calentando para empezar`,sub);
+  }
+  if(v.tipo==='calma'){
+    const x=v.proximo;
+    if(!x||x.en_s==null)return caja('s-run','play','Imprimiendo','Calculando la hora de término');
+    const p=imp(x.nombre);
+    if(x.que==='chip')return caja('s-run','chip',`Chip en ${esc(x.nombre)} a las ${reloj(en(x.en_s))}`,`En ${dur(x.en_s)}${p.eta_s!=null?` · termina ${reloj(en(p.eta_s))}`:''}`);
+    return caja('s-run','play',`${esc(x.nombre)} termina a las ${reloj(en(x.en_s))}`,`En ${dur(x.en_s)}`);
+  }
+  const u=v.ultimo, tl=u&&u.timelapse;
+  const sub=[u?`Último: ${esc(base(u.archivo))}, ${cuando(u.fin*1000)}`:'',tl?`<a href="${url(tl.video||tl.fotos)}">Timelapse</a>`:'',
+    v.sin_responder?`${v.sin_responder} sin responder`:''].filter(Boolean).join(' · ');
+  return caja('s-idle','idle','Todo listo para imprimir',sub);
+}
+const necesidad=v=>v.tipo==='necesita'?v.items[0]:null;
+
+/* ===== Filamento por color, con relevo (§9) ===== */
+function grupos(ranuras){
+  const G=[];
+  for(const r of ranuras.filter(r=>r.id!=null)){
+    const g=G.find(g=>g.familia===(r.familia||r.material||'')&&r.color&&g.color&&dist(g.color,r.color)<=48);
+    if(g)g.items.push(r);else G.push({familia:r.familia||r.material||'',color:r.color,items:[r]});
+  }
+  return G;
+}
+function bobina(r,g,usando){
+  const gr=r.restante, total=r.total||1000, p=gr!=null?Math.max(0,Math.min(100,gr/total*100)):0;
+  const sinRelevo=(r.nivel==='bajo'||r.nivel==='vacio')&&!r.relevo, c=nombreColor(g.color);
+  const herr=r.en_uso?`<em class="tool on">en uso</em>`:'';
+  const nota=r.nivel==='bajo'||r.nivel==='vacio'
+    ?(r.relevo?`<p class="relevo">${svg('relevo',16)} ${r.nivel==='vacio'?'Se acabó':'Se acaba pronto'} · sigue con ${esc(r.relevo.slot)}</p>`
+      :`<p class="alarmtxt">${svg('warn',16)} Quedan ${Math.round(gr||0)} g y no hay otro ${c} cargado: cámbiala antes del próximo trabajo</p>`):'';
+  return `<div class="spool"><span class="slot">${esc(r.slot)}</span><span class="sname">${esc([r.marca,r.nombre].filter(Boolean).join(' '))}${herr}</span><span class="grams ${sinRelevo?'bad':''}">${gr!=null?Math.round(gr)+' g':'¿? g'}</span><span class="sbar"><i style="--c:${esc(r.color||'transparent')};width:${p.toFixed(1)}%"></i></span>${nota}</div>`;
+}
+function filamento(ps){
+  if(!datos.bobinas_ok)return `<div class="box bad">${svg('warn')}<p><b>Spoolman no responde.</b> No se puede mostrar el filamento cargado; las impresoras siguen al día. <a href="${SPOOLMAN}">Abrir Spoolman</a></p></div>`;
+  const con=ps.filter(p=>p.ranuras&&p.ranuras.length);
+  if(!con.length)return `<div class="box">${svg('idle')}<p>Ninguna impresora tiene bobinas asignadas. Asígnalas en <a href="${GEMMA}">Bobina en cada herramienta</a>.</p></div>`;
+  return con.map(p=>{
+    const usando=['printing','paused','chip'].includes(p.estado);
+    const libres=p.ranuras.filter(r=>r.id==null).map(r=>esc(r.slot));
+    return `<div class="fil-imp">${ps.length>1?`<h3>${esc(p.nombre)}</h3>`:''}${grupos(p.ranuras).map(g=>{
+      const tot=g.items.reduce((a,r)=>a+Math.max(0,r.restante||0),0);
+      const alarma=g.items.some(r=>(r.nivel==='bajo'||r.nivel==='vacio')&&!r.relevo);
+      return `<div class="grp ${alarma?'alarm':''}"><div class="gh"><span class="sw" style="--c:${esc(g.color||'transparent')}"></span><b>${Mayus(nombreColor(g.color))} · ${esc(g.familia||'?')}</b><span>${Math.round(tot)} g${g.items.length>1?` en ${g.items.length} bobinas`:''}</span></div>${g.items.map(r=>bobina(r,g,usando)).join('')}</div>`;
+    }).join('')}${libres.length?`<p class="libres">Libres: ${libres.join(', ')}</p>`:''}</div>`;
+  }).join('');
+}
+
+/* ===== Avisos con nivel (§11): máximo 4, urgentes primero, pares plegados ===== */
+const LVL={urgente:['URGENTE','s-bad','x'],atencion:['ATENCIÓN','s-chip','chip'],info:['','s-idle','idle']};
+function textoAviso(e){
+  const n=esc(e.impresora);
+  if(e.cierra&&e.tipo==='sin_respuesta')return `${n} no respondía de ${reloj(e.ts*1000)} a ${reloj(e.cierra*1000)} · volvió sola`;
+  if(e.cierra&&e.tipo==='pausa')return `${n} estuvo en pausa de ${reloj(e.ts*1000)} a ${reloj(e.cierra*1000)}`;
+  if(e.cierra&&e.tipo==='fin')return `${esc(base(e.archivo))} terminó${e.gramos!=null?` · ${Math.round(e.gramos)} g`:''}`;
+  return esc(e.titulo);
+}
+function avisos(){
+  const L=datos.eventos||[], cerrados=new Set(L.map(e=>e.cierra).filter(t=>t!=null));
+  const V=L.filter(e=>!cerrados.has(e.ts));
+  const orden=[...V.filter(e=>e.nivel==='urgente'),...V.filter(e=>e.nivel!=='urgente')].slice(0,4);
+  const mas=datos.ntfy?`<a class="more" href="${url(datos.ntfy)}">Ver todo en ntfy →</a>`:'';
+  if(!orden.length)return `<div class="box">${svg('idle')}<p>Todavía no hay avisos. Cuando una impresora empiece, pare o termine, aparece aquí y en ntfy.</p></div>${mas}`;
+  return `<ul class="ev">${orden.map(e=>{const [tag,cls,ico]=LVL[e.nivel]||LVL.info;
+    return `<li class="lvl-${esc(e.nivel||'info')} ${cls}"><span class="badge">${svg(ico,14)}</span><span class="tt">${tag?`<span class="tag">${tag}</span>`:''}${textoAviso(e)}</span><time>${cuando((e.cierra||e.ts)*1000)}</time>${tag&&e.mensaje?`<small>${esc(e.mensaje)}</small>`:''}</li>`;}).join('')}</ul>${mas}`;
+}
+
+/* ===== Timelapses (§10), trabajos y herramientas ===== */
+function timelapses(){
+  const T=(datos.trabajos||[]).filter(j=>j.timelapse).slice(0,3);
+  if(!T.length)return `<div class="box">${svg('play')}<p>Todavía no hay timelapses terminados. Cada impresión deja sus fotos en <a href="${url(datos.timelapse_url||'/timelapse/')}">la carpeta de timelapses</a>.</p></div>`;
+  return `<div class="tls">${T.map(j=>{const t=j.timelapse;
+    return `<div class="tl"><a class="poster" href="${url(t.video||t.fotos)}" aria-label="Ver el timelapse de ${esc(base(j.archivo))}">${t.portada?`<img src="${url(t.portada)}" alt="" loading="lazy" onerror="this.remove()">`:''}${t.video?`<b>▶</b>${t.dur_video_s?`<small>${mmss(t.dur_video_s)}</small>`:''}`:''}</a>`
+      +`<span class="n">${esc(base(j.archivo))}</span><span class="d">${cuando(j.fin*1000)} · ${t.video?`<a href="${url(t.video)}">Video</a> · `:''}<a href="${url(t.fotos)}">Fotos (${t.n_fotos})</a></span></div>`;}).join('')}</div>`;
+}
+function trabajos(ps){
+  const J=datos.trabajos||[];
+  if(!J.length)return `<div class="box">${svg('idle')}<p>Sin trabajos terminados todavía.</p></div>`;
+  const NOK={cancelled:'cancelado',error:'con error'};
+  return `<ul class="jobs">${J.map(j=>{const ok=j.estado==='completed', tl=j.timelapse;
+    return `<li><span class="jn">${esc(base(j.archivo))}<small>${esc(j.impresora)} · ${cuando(j.fin*1000)}${ok?'':' · '+(NOK[j.estado]||'interrumpido')}</small></span><span class="jr"><b>${j.gramos!=null?Math.round(j.gramos)+' g':''}</b><br>${j.duracion?dur(j.duracion):''}</span>`
+      +(tl&&(tl.video||tl.fotos)?`<a class="pl" href="${url(tl.video||tl.fotos)}" aria-label="Timelapse de ${esc(base(j.archivo))}">${svg('play',18)}</a>`:'<span></span>')+`</li>`;}).join('')}</ul>`;
+}
+function herramientas(ps){
+  const fl=url((ps[0]||{}).fluidd);
+  const nt=datos.ntfy?`<a class="tool-btn" href="${url(datos.ntfy)}"><b>Avisos ntfy</b><span>Todo lo que mandó el vigilante</span></a>`:'';
+  return `<div class="tools">
+  <a class="tool-btn" href="${fl}"><b>Fluidd</b><span>Controlar ${ps.length===1?esc(ps[0].nombre):'la impresora'}, reanudar, video</span></a>
+  <a class="tool-btn" href="${SPOOLMAN}"><b>Spoolman</b><span>Bobinas y cuánto queda</span></a>
+  <a class="tool-btn" href="${GEMMA}"><b>Pregúntale a la K2</b><span>Gemma responde y asignas bobinas</span></a>
+  <a class="tool-btn" href="/timelapse/"><b>Timelapses</b><span>Fotos y video de cada impresión</span></a>
+  ${TIENDAS_OK===true?'<a class="tool-btn" href="/tiendas/"><b>Tiendas</b><span>Precio y stock de filamento en las tiendas</span></a>':''}${nt}</div>`;
+}
+
+/* ===== Orden estable: solo cambia cuando cambia un estado ===== */
+function ordenar(ps){
+  const firma=ps.map(p=>p.nombre+':'+p.estado+':'+p.fase+':'+(p.fan2>0)+':'+!!p.imprimia).sort().join('|');
+  if(ordenPrevio&&firma===firmaPrevia){
+    const pos=new Map(ordenPrevio.map((n,i)=>[n,i]));
+    ps=[...ps].sort((a,b)=>(pos.get(a.nombre)??99)-(pos.get(b.nombre)??99));
+  }
+  firmaPrevia=firma;ordenPrevio=ps.map(p=>p.nombre);
+  return ps;
+}
+
+
+let vistaActiva = 'taller'; // 'taller', 'studio'
+
+function cabecera(){
+  return `<header class="top"><div class="brand">${FLOR}<span class="logo">Ayünka</span><span class="sub">Suite</span></div>
+    <div class="suite-nav">
+      <button type="button" class="suite-tab ${vistaActiva==='taller'?'active':''}" data-vista="taller" onclick="cambiarVistaSuite('taller')">🖨️ <span class="lg">Taller en Vivo</span><span class="sh">Taller</span></button>
+      <button type="button" class="suite-tab ${vistaActiva==='studio'?'active':''}" data-vista="studio" onclick="cambiarVistaSuite('studio')">📦 <span class="lg">Ayünka Studio</span><span class="sh">Studio</span></button>
+      <a href="/timelapse/" class="suite-tab">⏱️ Galería</a>
+    </div>
+    <button type="button" class="fresh" id="fresh" data-accion="refrescar" title="Toca para actualizar ahora"></button>
+    <button type="button" class="iconbtn" data-accion="tema" aria-label="Tema: ${TEMA_TXT[tema]}" title="Tema: ${TEMA_TXT[tema]}">${TEMA_ICO[tema]}</button></header>`;
+}
+
+function cambiarVistaSuite(v) {
+  vistaActiva = v;
+  const vt = document.getElementById('vista-taller');
+  const vs = document.getElementById('vista-studio');
+  if (vt) vt.style.display = (v === 'taller' ? '' : 'none');
+  if (vs) vs.style.display = (v === 'studio' ? '' : 'none');
+  document.querySelectorAll('.suite-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.vista === v);
+  });
+  if (v === 'taller') {
+    toggleFullscreenStudio(false);
+  }
+}
+
+function toggleFullscreenStudio(forzar) {
+  const wrap = document.querySelector('.studio-frame-wrap');
+  const btn = document.getElementById('btn-fs-studio');
+  if (!wrap) return;
+  const nuevoEstado = (forzar !== undefined) ? forzar : !wrap.classList.contains('fullscreen');
+  wrap.classList.toggle('fullscreen', nuevoEstado);
+  if (btn) {
+    btn.innerHTML = nuevoEstado ? '↩ Salir de pantalla completa' : '⛶ Pantalla completa';
+  }
+}
+
+window.addEventListener('message', e => {
+  const fr = document.getElementById('frame-studio');
+  if (e.origin !== location.origin || !fr || e.source !== fr.contentWindow) return;
+  if (e.data === 'ir-a-taller') cambiarVistaSuite('taller');
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') toggleFullscreenStudio(false);
+});
+
+async function comandoK2Gcode(gcode, msjExito) {
+  try {
+    const r = await fetch('/api/k2/printer/gcode/script?script=' + encodeURIComponent(gcode), { method: 'POST' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    alert(msjExito || 'Comando enviado a la K2');
+    refrescar();
+  } catch(e) {
+    alert('Error al enviar a la K2: ' + e.message);
+  }
+}
+
+function apagarFan2K2() {
+  comandoK2Gcode('M106 P2 S0', 'Ventilador lateral apagado correctamente');
+}
+
+async function ordenK2(ruta, verbo, ok) {
+  try {
+    const r = await fetch('/api/k2/printer/print/' + ruta, { method: 'POST' });
+    if (!r.ok) throw new Error('la K2 respondió ' + r.status);
+    alert(ok);
+    refrescar();
+  } catch(e) {
+    alert('No se pudo ' + verbo + ': ' + e.message);
+  }
+}
+
+function pausarImpresionK2() {
+  if (confirm('¿Pausar la impresión actual en la K2?')) ordenK2('pause', 'pausar', 'Pausando K2');
+}
+
+function reanudarImpresionK2() {
+  ordenK2('resume', 'reanudar', 'Reanudando K2');
+}
+
+function cancelarImpresionK2() {
+  if (confirm('¿ATENCIÓN: Cancelar la impresión actual? Se detendrá la máquina.')) ordenK2('cancel', 'cancelar', 'Impresión cancelada');
+}
+
+/* ===== Accesos rápidos (no dependen del asistente) ===== */
+function hub(){
+  return `<section class="sec" id="sec-hub"><h2>Accesos Rápidos</h2>
+        <div class="hub-grid">
+          <a class="hub-card" href="http://${location.hostname}:4408/" target="_blank"><b>Fluidd</b><span>Control K2 & ejes</span></a>
+          <a class="hub-card" href="http://${location.hostname}:7912/" target="_blank"><b>Spoolman</b><span>Inventario bobinas</span></a>
+          <a class="hub-card" href="/timelapse/" target="_blank"><b>Timelapses</b><span>Videos K2</span></a>
+          ${TIENDAS_OK===true?'<a class="hub-card" href="/tiendas/" target="_blank"><b>Tiendas</b><span>Precios insumos</span></a>':''}
+        </div></section>`;
+}
+
+/* ===== Armado sin pestañazos ===== */
+function pintar(){
+  let appCont = document.getElementById('app');
+  let topCont = document.getElementById('suite-top');
+  let tallerCont = document.getElementById('vista-taller');
+  let studioCont = document.getElementById('vista-studio');
+
+  if (!topCont) {
+    appCont.innerHTML = `
+      <div id="suite-top">${cabecera()}</div>
+      <div id="vista-taller" style="${vistaActiva==='taller'?'':'display:none'}"></div>
+      <div id="vista-studio" style="${vistaActiva==='studio'?'':'display:none'}">
+        <div class="doc" style="max-width:1440px;margin:0 auto;padding:12px 16px 20px">
+          <div class="studio-frame-wrap">
+            <div class="studio-bar">
+              <div class="fs-izq" style="display:flex;align-items:center;gap:10px">
+                <button type="button" class="k2-btn-act" onclick="cambiarVistaSuite('taller')">← Volver al Taller K2</button>
+                <span style="font-size:13px;color:var(--muted)">✨ Ayünka Studio</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px">
+                <button type="button" id="btn-fs-studio" class="k2-btn-act" onclick="toggleFullscreenStudio()">⛶ Pantalla completa</button>
+                <a href="/studio/" target="_blank" class="k2-btn-act fs-nueva" style="font-size:12px;padding:4px 10px" title="Abrir en pestaña independiente">↗ Pestaña nueva</a>
+              </div>
+            </div>
+            <iframe id="frame-studio" src="/studio/" title="Ayünka Studio"></iframe>
+          </div>
+        </div>
+      </div>`;
+    tallerCont = document.getElementById('vista-taller');
+  }
+
+  const btnTema = document.querySelector('[data-accion="tema"]');
+  if (btnTema) {
+    btnTema.textContent = TEMA_ICO[tema];
+    btnTema.title = `Tema: ${TEMA_TXT[tema]}`;
+    btnTema.setAttribute('aria-label', `Tema: ${TEMA_TXT[tema]}`);
+  }
+
+  const s=recibido?Math.round((Date.now()-recibido)/1000):0;
+  if(SIN_ASISTENTE){
+    // /api/tablero no existe: el módulo asistente no está instalado. Sin impresoras que mostrar, quedan los accesos.
+    if (tallerCont) tallerCont.innerHTML=`<div class="page"><section class="now s-idle"><span class="badge">${svg('idle')}</span><div><h2>Las impresoras no se muestran</h2><p>Para verlas, instala el módulo asistente: <code>bash instalar.sh asistente</code>.</p></div></section><aside class="rail">${hub()}</aside></div>`;
+    pildora();return;
+  }
+  if(!datos){
+    if (tallerCont) tallerCont.innerHTML=(fallando?`<div class="stale" role="alert">${svg('warn')}<div><p><b>No pude leer el tablero.</b> La Pi no responde o el servicio k2-asistente está caído.</p><button type="button" data-accion="refrescar">Reintentar</button></div></div>`:'<p class="loading">Cargando el taller…</p>');
+    pildora();return;
+  }
+  const ps=ordenar(datos.impresoras||[]);
+  const compactas=ps.filter(p=>p.compacta), completas=ps.filter(p=>!p.compacta);
+  
+  if (tallerCont) {
+    tallerCont.innerHTML = 
+      (fallando&&s>=60?`<div class="stale" role="alert">${svg('warn')}<div><p><b>Sin datos nuevos desde las ${reloj(recibido)}.</b> La Pi no responde: lo de abajo puede estar viejo.</p><button type="button" data-accion="refrescar">Reintentar</button></div></div>`:'')
+      +`<div class="page">${ahora(datos.veredicto)}`
+      +`<div class="main" aria-label="Impresoras"><section class="cards ${completas.length>1?'n2':''}">${completas.map(tarjeta).join('')}</section>${compactas.length?`<div class="cards">${compactas.map(fila).join('')}</div>`:''}</div>`
+      +`<aside class="rail"><section class="sec" id="sec-filamento"><h2>Filamento</h2>${filamento(ps)}</section>`
+      +hub()
+      +`<section class="sec" id="sec-avisos"><h2>Avisos</h2>${avisos()}</section>`
+      +`<section class="sec" id="sec-timelapses"><h2>Timelapses <a href="${url(datos.timelapse_url||'/timelapse/')}">Ver todos →</a></h2>${timelapses()}</section></aside>`
+      +`<section class="sec jobs-sec" id="sec-trabajos"><h2>Últimos trabajos</h2>${trabajos(ps)}</section>`
+      +`<p class="foot">Fuera del taller, prende Tailscale para que abran Fluidd, Spoolman y Gemma.</p></div>`;
+  }
+  pildora();
+  const n=necesidad(datos.veredicto);
+  const clave=n?n.nombre+':'+n.clave:'';
+  document.title=n?`● ${con(NEC[n.clave][0],n.nombre)} | Taller Ayünka`:'Taller Ayünka';
+  if(clave&&necesidadPrevia!==null&&clave!==necesidadPrevia&&!document.hidden&&navigator.vibrate)navigator.vibrate([200,100,200]);
+  necesidadPrevia=clave;
+  fotos();
+}
+function pildora(){
+  const el=document.getElementById('fresh');if(!el)return;
+  if(!recibido){el.textContent=fallando?'sin datos':'cargando…';el.classList.toggle('bad',fallando);return;}
+  const s=Math.round((Date.now()-recibido)/1000);
+  el.textContent=s<60?`hace ${s} s`:`sin datos hace ${Math.floor(s/60)} min`;
+  el.classList.toggle('warn',s>=30&&s<60);el.classList.toggle('bad',s>=60);
+  if(s>=60&&fallando&&!document.querySelector('.stale'))pintar();
+}
+/* Lo que depende de otro módulo solo se muestra si responde: la cámara (go2rtc) y las tiendas (stock.json) */
+async function sondear(ruta,metodo){try{return (await fetch(ruta,{cache:'no-store',method:metodo})).ok;}catch(e){return false;}}
+async function sondas(){
+  const [c,t]=await Promise.all([sondear('/camara/streams','GET'),sondear('/tiendas/stock.json','HEAD')]);
+  if(c!==CAMARA_OK||t!==TIENDAS_OK){CAMARA_OK=c;TIENDAS_OK=t;if(datos||SIN_ASISTENTE)pintar();}
+}
+async function refrescar(){
+  if(cargando)return;cargando=true;
+  try{
+    const r=await fetch(API,{cache:'no-store'});
+    if(r.status===404){SIN_ASISTENTE=true;datos=null;recibido=Date.now();fallando=false;pintar();return;}
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    SIN_ASISTENTE=false;datos=await r.json();recibido=Date.now();fallando=false;
+    pintar();
+  }catch(e){fallando=true;pintar();}
+  finally{cargando=false;}
+}
+function aplicarTema(){document.documentElement.dataset.theme=tema;}
+
+document.addEventListener('click',e=>{
+  const c=e.target.closest('[data-cam]');if(c){abrirVisor(c.dataset.cam);return;}
+  if(e.target.closest('[data-cerrar]')||e.target===visor){visor.close();return;}
+  const b=e.target.closest('[data-accion]');if(!b)return;
+  if(b.dataset.accion==='refrescar')refrescar();
+  if(b.dataset.accion==='tema'){tema=TEMAS[(TEMAS.indexOf(tema)+1)%3];localStorage.setItem('tablero-tema',tema);aplicarTema();pintar();}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refrescar();sondas();}});
+setInterval(()=>{pildora();relojes();fotos();},1000);
+setInterval(()=>{if(!document.hidden)refrescar();},REFRESCO);
+setInterval(()=>{if(!document.hidden)sondas();},60e3);
+aplicarTema();refrescar();sondas();
+</script>
+</body>
+</html>

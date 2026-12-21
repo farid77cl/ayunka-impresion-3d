@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Timelapse">
+<rect width="64" height="64" rx="14" fill="#ECE6DA"/>
+<rect x="8" y="12" width="48" height="40" rx="6" fill="#2F3A40"/>
+<g fill="#ECE6DA"><rect x="13" y="16.2" width="4.4" height="3.6" rx="1"/><rect x="21" y="16.2" width="4.4" height="3.6" rx="1"/><rect x="29.8" y="16.2" width="4.4" height="3.6" rx="1"/><rect x="38.6" y="16.2" width="4.4" height="3.6" rx="1"/><rect x="46.6" y="16.2" width="4.4" height="3.6" rx="1"/><rect x="13" y="44.2" width="4.4" height="3.6" rx="1"/><rect x="21" y="44.2" width="4.4" height="3.6" rx="1"/><rect x="29.8" y="44.2" width="4.4" height="3.6" rx="1"/><rect x="38.6" y="44.2" width="4.4" height="3.6" rx="1"/><rect x="46.6" y="44.2" width="4.4" height="3.6" rx="1"/></g>
+<rect x="12" y="23" width="40" height="18" rx="2.5" fill="#9FB6C4"/>
+<path fill="#CB5A52" d="M28 26.5L38.5 32L28 37.5z" stroke="#CB5A52" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

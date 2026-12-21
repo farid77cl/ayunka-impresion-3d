@@ -1,0 +1,40 @@
+{
+  "nombre": "stock-tiendas",
+  "resumen": "Lee cada día el stock y el precio del filamento en cuatro tiendas chilenas y avisa al celular cuando vuelve un color que vigilas o baja de precio",
+  "corre_en": "pi",
+  "solo_k2": false,
+  "depende_de": [
+    {
+      "modulo": "avisos",
+      "obligatorio": false,
+      "para_que": "guarda el tópico de ntfy al que se mandan los avisos; sin él lee y guarda el stock igual, pero sin avisar"
+    },
+    {
+      "modulo": "tablero",
+      "obligatorio": false,
+      "para_que": "muestra la página /tiendas/ con el stock y lo que vigilas"
+    }
+  ],
+  "runtimes": [
+    {
+      "nombre": "python3",
+      "minimo": "3.11",
+      "para_que": "corre stock_tiendas.py, que solo usa la biblioteca estándar"
+    }
+  ],
+  "apt": [],
+  "pip": [],
+  "npm": [],
+  "docker": [],
+  "cdn": [],
+  "servicios": [
+    {
+      "nombre": "ntfy",
+      "obligatorio": false,
+      "para_que": "recibe los avisos y los reenvía al celular (el tópico se configura con el módulo avisos)"
+    }
+  ],
+  "puertos": [],
+  "systemd": ["stock-tiendas.service", "stock-tiendas.timer"],
+  "secretos": []
+}

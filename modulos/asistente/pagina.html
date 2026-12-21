@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d1b22">
+<title>Pregúntale a la K2 · Ayünka</title>
+<style>
+  :root { --fondo:#1d1b22; --tarjeta:#2a2731; --texto:#f2eef6; --suave:#a9a1b4; --acento:#ff7ab6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background:var(--fondo); color:var(--texto); }
+  main { max-width:640px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:1.35rem; margin:0 0 4px; }
+  p.sub { margin:0 0 18px; color:var(--suave); font-size:.92rem; }
+  #f { display:flex; gap:8px; }
+  input { flex:1; min-width:0; padding:14px; font-size:1rem; border-radius:12px; border:1px solid #4a4553;
+          background:var(--tarjeta); color:var(--texto); }
+  button { padding:0 18px; font-size:1rem; font-weight:600; border:0; border-radius:12px;
+           background:var(--acento); color:#1d1b22; }
+  button:disabled { opacity:.5; }
+  .tarjeta { background:var(--tarjeta); border-radius:14px; padding:14px 16px; margin-top:16px; }
+  #respuesta { font-size:1.1rem; white-space:pre-wrap; }
+  #meta { color:var(--suave); font-size:.85rem; margin-top:6px; }
+  details summary { cursor:pointer; color:var(--suave); }
+  pre { white-space:pre-wrap; word-break:break-word; font-size:.85rem; margin:8px 0 0; }
+  .oculto { display:none; }
+  .fila { display:flex; align-items:center; gap:10px; margin:8px 0; }
+  .fila label { width:2.5em; font-weight:600; }
+  select { flex:1; min-width:0; padding:10px; font-size:.95rem; border-radius:10px; border:1px solid #4a4553;
+           background:var(--fondo); color:var(--texto); }
+  h2 { font-size:1.05rem; margin:0 0 4px; }
+  .nota { color:var(--suave); font-size:.85rem; margin:4px 0 0; }
+  #herr button { padding:12px 24px; margin-top:6px; }
+  .pensando::after { content:"…"; animation:puntos 1.2s steps(3,end) infinite; }
+  @keyframes puntos { 0%{content:"."} 33%{content:".."} 66%{content:"..."} }
+</style>
+</head>
+<body>
+<main>
+  <h1>pregúntale a la K2</h1>
+  <p class="sub">Responde Gemma con los datos del momento. Tarda entre 20 y 60 segundos.</p>
+  <form id="f">
+    <input id="q" name="pregunta" maxlength="500" autocomplete="off"
+           placeholder="¿cuánto le falta? ¿queda filamento negro?" required>
+    <button id="b" type="submit">Preguntar</button>
+  </form>
+  <div id="caja" class="tarjeta oculto">
+    <div id="respuesta"></div>
+    <div id="meta"></div>
+  </div>
+  <div id="cajaHechos" class="tarjeta oculto">
+    <details open><summary>Datos que vio Gemma (para verificar)</summary><pre id="hechos"></pre></details>
+  </div>
+  <div class="tarjeta">
+    <details id="detHerr"><summary>Bobina en cada herramienta</summary>
+      <p class="nota">Cuando cambies un rollo, elige aquí la bobina de Spoolman de cada herramienta (T0 = primer
+        color del laminador). El vigilante descuenta los gramos de cada trabajo a esa bobina.</p>
+      <div id="herr">cargando…</div>
+    </details>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let reloj = null;
+$("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const pregunta = $("q").value.trim();
+  if (!pregunta) return;
+  $("b").disabled = true;
+  $("caja").classList.remove("oculto");
+  $("respuesta").textContent = "pensando";
+  $("respuesta").classList.add("pensando");
+  const t0 = Date.now();
+  $("meta").textContent = "0 s";
+  reloj = setInterval(() => { $("meta").textContent = Math.round((Date.now() - t0) / 1000) + " s"; }, 1000);
+  try {
+    const r = await fetch("/api/preguntar", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pregunta }),
+    });
+    const d = await r.json();
+    $("respuesta").textContent = r.ok ? d.respuesta : (d.error || "algo falló");
+    $("meta").textContent = d.segundos !== undefined ? "respondió en " + d.segundos + " s" : "";
+    if (d.hechos) { $("hechos").textContent = d.hechos; $("cajaHechos").classList.remove("oculto"); }
+  } catch (err) {
+    $("respuesta").textContent = "No pude hablar con la Pi: " + err.message;
+    $("meta").textContent = "";
+  } finally {
+    clearInterval(reloj);
+    $("respuesta").classList.remove("pensando");
+    $("b").disabled = false;
+  }
+});
+const HERRAMIENTAS = ["T0", "T1", "T2", "T3"];
+function opcion(valor, texto, elegido) {
+  const o = document.createElement("option");
+  o.value = valor; o.textContent = texto; o.selected = elegido;
+  return o;
+}
+async function cargarHerramientas() {
+  const caja = $("herr");
+  try {
+    const r = await fetch("/api/herramientas");
+    const d = await r.json();
+    caja.textContent = "";
+    for (const imp of d.impresoras) {
+      const bloque = document.createElement("form");
+      const h = document.createElement("h2"); h.textContent = imp.name; bloque.appendChild(h);
+      for (const t of HERRAMIENTAS) {
+        const fila = document.createElement("div"); fila.className = "fila";
+        const lab = document.createElement("label"); lab.textContent = t; fila.appendChild(lab);
+        const sel = document.createElement("select"); sel.name = t;
+        sel.appendChild(opcion("", "— sin bobina —", !imp.herramientas[t]));
+        for (const b of d.bobinas) {
+          const g = b.restante === null ? "?" : Math.round(b.restante);
+          sel.appendChild(opcion(b.id, "#" + b.id + " " + b.nombre + " · " + g + " g · " + b.ubicacion,
+                                 imp.herramientas[t] === b.id));
+        }
+        fila.appendChild(sel); bloque.appendChild(fila);
+      }
+      const boton = document.createElement("button"); boton.type = "submit"; boton.textContent = "Guardar";
+      const estado = document.createElement("p"); estado.className = "nota";
+      bloque.appendChild(boton); bloque.appendChild(estado);
+      bloque.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const herramientas = {};
+        for (const t of HERRAMIENTAS) herramientas[t] = bloque.elements[t].value || null;
+        estado.textContent = "guardando…";
+        const r = await fetch("/api/herramientas", { method: "POST", headers: { "Content-Type": "application/json" },
+                                                    body: JSON.stringify({ impresora: imp.name, herramientas }) });
+        const d2 = await r.json();
+        estado.textContent = r.ok ? "Guardado. El vigilante lo usa desde el próximo trabajo." : (d2.error || "no se pudo");
+      });
+      caja.appendChild(bloque);
+    }
+  } catch (err) {
+    caja.textContent = "No pude cargar las bobinas: " + err.message;
+  }
+}
+$("detHerr").addEventListener("toggle", () => { if ($("detHerr").open) cargarHerramientas(); });
+</script>
+</body>
+</html>

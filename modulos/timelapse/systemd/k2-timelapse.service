@@ -1,0 +1,26 @@
+[Unit]
+Description=Timelapse de la impresora (una foto por capa y un video al terminar)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=k2timelapse
+Group=k2timelapse
+# Los videos y fotos los sirve el nginx de la portada y los lee el vigilante: legibles por todos.
+UMask=0022
+Environment=PYTHONUNBUFFERED=1
+# MOONRAKER, FOTO, BASE, CADA y CADA_CAPA1; el «-» deja arrancar con los valores por defecto si el archivo no está.
+EnvironmentFile=-/etc/ayunka/timelapse/timelapse.env
+ExecStart=/usr/bin/python3 /opt/ayunka/timelapse/timelapse.py
+# Si cambias BASE, agrega esa carpeta aquí con: sudo systemctl edit k2-timelapse
+ReadWritePaths=/srv/portada/timelapse
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

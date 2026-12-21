@@ -1,0 +1,48 @@
+{
+  "node": {
+    "version": "22.24.0",
+    "url": "https://nodejs.org/dist/v22.24.0/",
+    "fuente": "https://nodejs.org/dist/v22.24.0/SHASUMS256.txt",
+    "archivos": {
+      "x64": {
+        "archivo": "node-v22.24.0-linux-x64.tar.xz",
+        "sha256": "d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2"
+      },
+      "arm64": {
+        "archivo": "node-v22.24.0-linux-arm64.tar.xz",
+        "sha256": "2c80687029b236cb3db838be270e061391b6cee0bf32ac9aa303a3f15c405152"
+      }
+    }
+  },
+  "apt_para_node": [
+    "ca-certificates",
+    "curl",
+    "xz-utils"
+  ],
+  "apt_para_pip": [
+    "python3",
+    "python3-pip",
+    "python3-venv"
+  ],
+  "apt_por_runtime": {
+    "python3": "python3",
+    "python": "python3"
+  },
+  "docker": {
+    "repositorio": "https://download.docker.com/linux/debian",
+    "clave": "https://download.docker.com/linux/debian/gpg",
+    "huella": "9DC858229FC7DD38854AE2D88D81803C0EBFCD88",
+    "huella_fuente": "clave primaria de «Docker Release (CE deb)» servida por download.docker.com (20/12/2026); la guía oficial actual ya no imprime la huella: confírmala antes de publicar",
+    "paquetes": [
+      "docker-ce",
+      "docker-ce-cli",
+      "containerd.io",
+      "docker-compose-plugin"
+    ],
+    "apt_previos": [
+      "ca-certificates",
+      "curl",
+      "gnupg"
+    ]
+  }
+}

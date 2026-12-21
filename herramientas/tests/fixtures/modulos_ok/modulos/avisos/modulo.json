@@ -1,0 +1,26 @@
+{
+  "nombre": "avisos",
+  "resumen": "Avisos al celular por ntfy",
+  "corre_en": "pi",
+  "solo_k2": false,
+  "depende_de": [],
+  "runtimes": [],
+  "apt": [],
+  "pip": [],
+  "npm": [],
+  "docker": [],
+  "cdn": [],
+  "servicios": [
+    {
+      "nombre": "ntfy",
+      "obligatorio": false,
+      "costo": "gratis",
+      "para_que": "recibir avisos"
+    }
+  ],
+  "puertos": [],
+  "systemd": [],
+  "secretos": [
+    "tu-topico-secreto"
+  ]
+}

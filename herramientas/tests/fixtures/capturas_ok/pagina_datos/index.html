@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>pagina_datos</title>
+<body>
+<div id="contenido"></div>
+<script>
+// Solo muestra contenido si docs/datos-captura.js sembró el localStorage de ejemplo antes de cargar la página.
+if (localStorage.getItem('semilla') === 'ejemplo') {
+  document.getElementById('contenido').textContent = 'Datos sembrados';
+}
+</script>
+</body>

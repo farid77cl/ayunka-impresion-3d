@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Cámara">
+<rect width="64" height="64" rx="14" fill="#ECE6DA"/>
+<rect x="22" y="14" width="17" height="9" rx="3" fill="#5F7C8E"/>
+<rect x="9" y="19" width="46" height="33" rx="8" fill="#5F7C8E"/>
+<circle cx="32" cy="36" r="11" fill="#2F3A40"/>
+<circle cx="32" cy="36" r="5.5" fill="#9FB6C4"/>
+<circle cx="47.5" cy="26.5" r="3" fill="#CB5A52"/>
+</svg>

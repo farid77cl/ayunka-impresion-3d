@@ -1,0 +1,66 @@
+{
+  "nombre": "tablero",
+  "resumen": "La portada del taller: el tablero de las impresoras en el puerto 80, con un nginx en Docker que reúne los trozos de cada módulo",
+  "corre_en": "pi",
+  "solo_k2": true,
+  "depende_de": [
+    {
+      "modulo": "asistente",
+      "obligatorio": false,
+      "para_que": "la parte de las impresoras de la página (estado, filamento, avisos y trabajos, en /api/tablero); sin él la página muestra solo los accesos"
+    },
+    {
+      "modulo": "camara",
+      "obligatorio": false,
+      "para_que": "la foto en vivo de cada impresora; sin él la página no muestra las cámaras"
+    },
+    {
+      "modulo": "timelapse",
+      "obligatorio": false,
+      "para_que": "la lista de videos y fotos de cada impresión"
+    },
+    {
+      "modulo": "studio",
+      "obligatorio": false,
+      "para_que": "la pestaña de Studio dentro del tablero y su dirección /studio/"
+    },
+    {
+      "modulo": "stock-tiendas",
+      "obligatorio": false,
+      "para_que": "el acceso a las tiendas con su stock; sin él esa sección no aparece"
+    }
+  ],
+  "runtimes": [],
+  "apt": [],
+  "pip": [],
+  "npm": [],
+  "docker": [
+    {
+      "imagen": "nginx",
+      "version": "1.28.1-alpine",
+      "para_que": "el contenedor «portada», que sirve la página y le pasa a cada módulo su ruta (puerto 80)"
+    }
+  ],
+  "cdn": [],
+  "servicios": [
+    {
+      "nombre": "moonraker",
+      "obligatorio": false,
+      "para_que": "el control del taller (pausar, reanudar, cancelar) y la telemetría directa pasan por /api/k2/; sin él esa ruta no existe"
+    },
+    {
+      "nombre": "spoolman",
+      "obligatorio": false,
+      "para_que": "Studio consulta las bobinas por /api/spoolman/, solo lectura"
+    }
+  ],
+  "puertos": [
+    {
+      "puerto": 80,
+      "protocolo": "tcp",
+      "para_que": "la portada del taller: el tablero, Studio, los timelapses y las tiendas"
+    }
+  ],
+  "systemd": [],
+  "secretos": []
+}

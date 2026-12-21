@@ -1,0 +1,12 @@
+# Generado por el instalador del tablero desde K2_MOONRAKER de /etc/ayunka/tablero/tablero.env: no se edita a mano.
+# Moonraker de la impresora, para el control del taller y la telemetría directa.
+location /api/k2/ {
+    # GET libre; POST (pausar, reanudar, cancelar, gcode del tablero) solo desde este mismo sitio; PUT, DELETE y demás, no.
+    if ($request_method !~ ^(GET|HEAD|POST)$) { return 405; }
+    set $k2_cheque "$request_method$origen_propio";
+    if ($k2_cheque = POST0) { return 403; }
+    proxy_pass @K2_MOONRAKER@/;
+    proxy_connect_timeout 3s;
+    proxy_read_timeout 30s;
+    add_header Cache-Control "no-store" always;
+}

@@ -1,0 +1,41 @@
+{
+  "nombre": "asistente",
+  "resumen": "Sirve en el puerto 8090 la página «pregúntale a la K2» y el JSON del tablero del taller",
+  "corre_en": "pi",
+  "solo_k2": true,
+  "depende_de": [
+    {
+      "modulo": "vigilante",
+      "obligatorio": true,
+      "para_que": "trae el paquete k2asist y el printers.json que el asistente lee, y los archivos de estado que el vigilante deja"
+    }
+  ],
+  "runtimes": [
+    {
+      "nombre": "python3",
+      "minimo": "3.11",
+      "para_que": "corre el asistente, que solo usa la biblioteca estándar"
+    }
+  ],
+  "apt": [],
+  "pip": [],
+  "npm": [],
+  "docker": [],
+  "cdn": [],
+  "servicios": [
+    {
+      "nombre": "ollama",
+      "obligatorio": false,
+      "para_que": "responde las preguntas de la página con el modelo gemma3:1b; sin él la página muestra solo los hechos de la impresora"
+    }
+  ],
+  "puertos": [
+    {
+      "puerto": 8090,
+      "protocolo": "tcp",
+      "para_que": "la página «pregúntale a la K2», /api/tablero y los botones de los avisos"
+    }
+  ],
+  "systemd": ["k2-asistente.service"],
+  "secretos": []
+}

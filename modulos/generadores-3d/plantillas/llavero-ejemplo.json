@@ -1,0 +1,1174 @@
+{
+ "formato": "plantilla/1",
+ "id": "llavero-ejemplo",
+ "nombre": "Llavero con nombre (ejemplo)",
+ "descripcion": "Placa de 64 × 40 mm con marco, nombre en relieve, bolsillo para un sticker NFC de 25 mm y un QR opcional en el reverso. Diseño genérico de ejemplo.",
+ "origen": "ejemplo genérico del repo",
+ "archivo": "Llavero ejemplo - {variante} {NOMBRE}{ QR}",
+ "medidas": {
+  "ancho": 64,
+  "alto": 40,
+  "espesor": 4.2
+ },
+ "capa": 0.2,
+ "pausa": {
+  "topZ": 2.6
+ },
+ "variantes": [
+  {
+   "id": "azul",
+   "nombre": "Azul",
+   "colores": {
+    "fondo": "#2F6FDB",
+    "acento": "#FFFFFF",
+    "contorno": "#111111",
+    "nombre": "#F7C823"
+   },
+   "filamentos": [
+    "#2F6FDB",
+    "#111111",
+    "#FFFFFF",
+    "#F7C823"
+   ],
+   "perfil": {
+    "enable_arc_fitting": "0",
+    "initial_layer_infill_speed": "35",
+    "initial_layer_line_width": "0.4",
+    "initial_layer_print_height": "0.2",
+    "initial_layer_speed": "35",
+    "inner_wall_line_width": "0.4",
+    "inner_wall_speed": "120",
+    "internal_solid_infill_speed": "150",
+    "ironing_flow": "33%",
+    "ironing_speed": "100",
+    "ironing_type": "top",
+    "layer_height": "0.2",
+    "line_width": "0.32",
+    "outer_wall_speed": "50",
+    "prime_tower_rib_wall": "0",
+    "seam_position": "back",
+    "seam_slope_type": "external",
+    "top_surface_line_width": "0.32",
+    "top_surface_speed": "60",
+    "wall_generator": "arachne",
+    "print_settings_id": "llavero de ejemplo",
+    "filament_colour": [
+     "#2F6FDB",
+     "#111111",
+     "#FFFFFF",
+     "#F7C823"
+    ],
+    "filament_type": [
+     "PLA",
+     "PLA",
+     "PLA",
+     "PLA"
+    ],
+    "filament_settings_id": [
+     "PLA generico",
+     "PLA generico",
+     "PLA generico",
+     "PLA generico"
+    ]
+   }
+  },
+  {
+   "id": "rosa",
+   "nombre": "Rosa",
+   "colores": {
+    "fondo": "#E39B96",
+    "acento": "#FFFFFF",
+    "contorno": "#111111",
+    "nombre": "#FFFFFF"
+   },
+   "filamentos": [
+    "#E39B96",
+    "#111111",
+    "#FFFFFF"
+   ],
+   "perfil": {
+    "enable_arc_fitting": "0",
+    "initial_layer_infill_speed": "35",
+    "initial_layer_line_width": "0.4",
+    "initial_layer_print_height": "0.2",
+    "initial_layer_speed": "35",
+    "inner_wall_line_width": "0.4",
+    "inner_wall_speed": "120",
+    "internal_solid_infill_speed": "150",
+    "ironing_flow": "33%",
+    "ironing_speed": "100",
+    "ironing_type": "top",
+    "layer_height": "0.2",
+    "line_width": "0.32",
+    "outer_wall_speed": "50",
+    "prime_tower_rib_wall": "0",
+    "seam_position": "back",
+    "seam_slope_type": "external",
+    "top_surface_line_width": "0.32",
+    "top_surface_speed": "60",
+    "wall_generator": "arachne",
+    "print_settings_id": "llavero de ejemplo",
+    "filament_colour": [
+     "#E39B96",
+     "#111111",
+     "#FFFFFF"
+    ],
+    "filament_type": [
+     "PLA",
+     "PLA",
+     "PLA"
+    ],
+    "filament_settings_id": [
+     "PLA generico",
+     "PLA generico",
+     "PLA generico"
+    ]
+   }
+  }
+ ],
+ "nombresColor": {
+  "#111111": "NEGRO",
+  "#FFFFFF": "BLANCO",
+  "#2F6FDB": "AZUL",
+  "#E39B96": "ROSADO",
+  "#F7C823": "AMARILLO"
+ },
+ "ordenRoles": [
+  "fondo",
+  "contorno",
+  "acento",
+  "nombre"
+ ],
+ "piezas": [
+  {
+   "id": "cuerpo",
+   "nombre": "cuerpo (fondo {color})",
+   "rol": "fondo",
+   "z": [
+    0,
+    3.2
+   ],
+   "figs": [
+    {
+     "outer": [
+      [
+       32,
+       15
+      ],
+      [
+       31.9039,
+       15.9755
+      ],
+      [
+       31.6194,
+       16.9134
+      ],
+      [
+       31.1573,
+       17.7779
+      ],
+      [
+       30.5355,
+       18.5355
+      ],
+      [
+       29.7779,
+       19.1573
+      ],
+      [
+       28.9134,
+       19.6194
+      ],
+      [
+       27.9755,
+       19.9039
+      ],
+      [
+       27,
+       20
+      ],
+      [
+       -27,
+       20
+      ],
+      [
+       -27.9755,
+       19.9039
+      ],
+      [
+       -28.9134,
+       19.6194
+      ],
+      [
+       -29.7779,
+       19.1573
+      ],
+      [
+       -30.5355,
+       18.5355
+      ],
+      [
+       -31.1573,
+       17.7779
+      ],
+      [
+       -31.6194,
+       16.9134
+      ],
+      [
+       -31.9039,
+       15.9755
+      ],
+      [
+       -32,
+       15
+      ],
+      [
+       -32,
+       -15
+      ],
+      [
+       -31.9039,
+       -15.9755
+      ],
+      [
+       -31.6194,
+       -16.9134
+      ],
+      [
+       -31.1573,
+       -17.7779
+      ],
+      [
+       -30.5355,
+       -18.5355
+      ],
+      [
+       -29.7779,
+       -19.1573
+      ],
+      [
+       -28.9134,
+       -19.6194
+      ],
+      [
+       -27.9755,
+       -19.9039
+      ],
+      [
+       -27,
+       -20
+      ],
+      [
+       27,
+       -20
+      ],
+      [
+       27.9755,
+       -19.9039
+      ],
+      [
+       28.9134,
+       -19.6194
+      ],
+      [
+       29.7779,
+       -19.1573
+      ],
+      [
+       30.5355,
+       -18.5355
+      ],
+      [
+       31.1573,
+       -17.7779
+      ],
+      [
+       31.6194,
+       -16.9134
+      ],
+      [
+       31.9039,
+       -15.9755
+      ],
+      [
+       32,
+       -15
+      ]
+     ],
+     "holes": []
+    }
+   ]
+  },
+  {
+   "id": "acento",
+   "nombre": "barra bajo el nombre (acento {color})",
+   "rol": "acento",
+   "z": [
+    3.2,
+    3.8
+   ],
+   "figs": [
+    {
+     "outer": [
+      [
+       -20,
+       -10.5
+      ],
+      [
+       20,
+       -10.5
+      ],
+      [
+       20,
+       -9.3
+      ],
+      [
+       -20,
+       -9.3
+      ]
+     ],
+     "holes": []
+    }
+   ]
+  },
+  {
+   "id": "rev_claro",
+   "nombre": "reverso QR fondo ({color})",
+   "rol": "acento",
+   "z": [
+    0,
+    0.6
+   ],
+   "espejoX": true,
+   "soloSi": "telefono",
+   "figs": [
+    {
+     "outer": [
+      [
+       -17.4,
+       -17.4
+      ],
+      [
+       17.4,
+       -17.4
+      ],
+      [
+       17.4,
+       17.4
+      ],
+      [
+       -17.4,
+       17.4
+      ]
+     ],
+     "holes": []
+    }
+   ]
+  },
+  {
+   "id": "rev_oscuro",
+   "nombre": "reverso marca y QR ({color})",
+   "rol": "contorno",
+   "z": [
+    0,
+    0.6
+   ],
+   "espejoX": true,
+   "figs": [
+    {
+     "outer": [
+      [
+       10,
+       8
+      ],
+      [
+       9.9616,
+       8.3902
+      ],
+      [
+       9.8478,
+       8.7654
+      ],
+      [
+       9.6629,
+       9.1111
+      ],
+      [
+       9.4142,
+       9.4142
+      ],
+      [
+       9.1111,
+       9.6629
+      ],
+      [
+       8.7654,
+       9.8478
+      ],
+      [
+       8.3902,
+       9.9616
+      ],
+      [
+       8,
+       10
+      ],
+      [
+       -8,
+       10
+      ],
+      [
+       -8.3902,
+       9.9616
+      ],
+      [
+       -8.7654,
+       9.8478
+      ],
+      [
+       -9.1111,
+       9.6629
+      ],
+      [
+       -9.4142,
+       9.4142
+      ],
+      [
+       -9.6629,
+       9.1111
+      ],
+      [
+       -9.8478,
+       8.7654
+      ],
+      [
+       -9.9616,
+       8.3902
+      ],
+      [
+       -10,
+       8
+      ],
+      [
+       -10,
+       -8
+      ],
+      [
+       -9.9616,
+       -8.3902
+      ],
+      [
+       -9.8478,
+       -8.7654
+      ],
+      [
+       -9.6629,
+       -9.1111
+      ],
+      [
+       -9.4142,
+       -9.4142
+      ],
+      [
+       -9.1111,
+       -9.6629
+      ],
+      [
+       -8.7654,
+       -9.8478
+      ],
+      [
+       -8.3902,
+       -9.9616
+      ],
+      [
+       -8,
+       -10
+      ],
+      [
+       8,
+       -10
+      ],
+      [
+       8.3902,
+       -9.9616
+      ],
+      [
+       8.7654,
+       -9.8478
+      ],
+      [
+       9.1111,
+       -9.6629
+      ],
+      [
+       9.4142,
+       -9.4142
+      ],
+      [
+       9.6629,
+       -9.1111
+      ],
+      [
+       9.8478,
+       -8.7654
+      ],
+      [
+       9.9616,
+       -8.3902
+      ],
+      [
+       10,
+       -8
+      ]
+     ],
+     "holes": [
+      [
+       [
+        8.6,
+        -7.6
+       ],
+       [
+        8.5808,
+        -7.7951
+       ],
+       [
+        8.5239,
+        -7.9827
+       ],
+       [
+        8.4315,
+        -8.1556
+       ],
+       [
+        8.3071,
+        -8.3071
+       ],
+       [
+        8.1556,
+        -8.4315
+       ],
+       [
+        7.9827,
+        -8.5239
+       ],
+       [
+        7.7951,
+        -8.5808
+       ],
+       [
+        7.6,
+        -8.6
+       ],
+       [
+        -7.6,
+        -8.6
+       ],
+       [
+        -7.7951,
+        -8.5808
+       ],
+       [
+        -7.9827,
+        -8.5239
+       ],
+       [
+        -8.1556,
+        -8.4315
+       ],
+       [
+        -8.3071,
+        -8.3071
+       ],
+       [
+        -8.4315,
+        -8.1556
+       ],
+       [
+        -8.5239,
+        -7.9827
+       ],
+       [
+        -8.5808,
+        -7.7951
+       ],
+       [
+        -8.6,
+        -7.6
+       ],
+       [
+        -8.6,
+        7.6
+       ],
+       [
+        -8.5808,
+        7.7951
+       ],
+       [
+        -8.5239,
+        7.9827
+       ],
+       [
+        -8.4315,
+        8.1556
+       ],
+       [
+        -8.3071,
+        8.3071
+       ],
+       [
+        -8.1556,
+        8.4315
+       ],
+       [
+        -7.9827,
+        8.5239
+       ],
+       [
+        -7.7951,
+        8.5808
+       ],
+       [
+        -7.6,
+        8.6
+       ],
+       [
+        7.6,
+        8.6
+       ],
+       [
+        7.7951,
+        8.5808
+       ],
+       [
+        7.9827,
+        8.5239
+       ],
+       [
+        8.1556,
+        8.4315
+       ],
+       [
+        8.3071,
+        8.3071
+       ],
+       [
+        8.4315,
+        8.1556
+       ],
+       [
+        8.5239,
+        7.9827
+       ],
+       [
+        8.5808,
+        7.7951
+       ],
+       [
+        8.6,
+        7.6
+       ]
+      ]
+     ]
+    },
+    {
+     "outer": [
+      [
+       -1.5,
+       -1.5
+      ],
+      [
+       1.5,
+       -1.5
+      ],
+      [
+       1.5,
+       1.5
+      ],
+      [
+       -1.5,
+       1.5
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "figsSi": {
+    "telefono": []
+   }
+  },
+  {
+   "id": "contorno",
+   "nombre": "relieve marco y borde del nombre ({color})",
+   "rol": "contorno",
+   "z": [
+    3.2,
+    4.2
+   ],
+   "figs": [
+    {
+     "outer": [
+      [
+       32,
+       15
+      ],
+      [
+       31.9039,
+       15.9755
+      ],
+      [
+       31.6194,
+       16.9134
+      ],
+      [
+       31.1573,
+       17.7779
+      ],
+      [
+       30.5355,
+       18.5355
+      ],
+      [
+       29.7779,
+       19.1573
+      ],
+      [
+       28.9134,
+       19.6194
+      ],
+      [
+       27.9755,
+       19.9039
+      ],
+      [
+       27,
+       20
+      ],
+      [
+       -27,
+       20
+      ],
+      [
+       -27.9755,
+       19.9039
+      ],
+      [
+       -28.9134,
+       19.6194
+      ],
+      [
+       -29.7779,
+       19.1573
+      ],
+      [
+       -30.5355,
+       18.5355
+      ],
+      [
+       -31.1573,
+       17.7779
+      ],
+      [
+       -31.6194,
+       16.9134
+      ],
+      [
+       -31.9039,
+       15.9755
+      ],
+      [
+       -32,
+       15
+      ],
+      [
+       -32,
+       -15
+      ],
+      [
+       -31.9039,
+       -15.9755
+      ],
+      [
+       -31.6194,
+       -16.9134
+      ],
+      [
+       -31.1573,
+       -17.7779
+      ],
+      [
+       -30.5355,
+       -18.5355
+      ],
+      [
+       -29.7779,
+       -19.1573
+      ],
+      [
+       -28.9134,
+       -19.6194
+      ],
+      [
+       -27.9755,
+       -19.9039
+      ],
+      [
+       -27,
+       -20
+      ],
+      [
+       27,
+       -20
+      ],
+      [
+       27.9755,
+       -19.9039
+      ],
+      [
+       28.9134,
+       -19.6194
+      ],
+      [
+       29.7779,
+       -19.1573
+      ],
+      [
+       30.5355,
+       -18.5355
+      ],
+      [
+       31.1573,
+       -17.7779
+      ],
+      [
+       31.6194,
+       -16.9134
+      ],
+      [
+       31.9039,
+       -15.9755
+      ],
+      [
+       32,
+       -15
+      ]
+     ],
+     "holes": [
+      [
+       [
+        30.4,
+        -15
+       ],
+       [
+        30.3347,
+        -15.6633
+       ],
+       [
+        30.1412,
+        -16.3011
+       ],
+       [
+        29.827,
+        -16.8889
+       ],
+       [
+        29.4042,
+        -17.4042
+       ],
+       [
+        28.8889,
+        -17.827
+       ],
+       [
+        28.3011,
+        -18.1412
+       ],
+       [
+        27.6633,
+        -18.3347
+       ],
+       [
+        27,
+        -18.4
+       ],
+       [
+        -27,
+        -18.4
+       ],
+       [
+        -27.6633,
+        -18.3347
+       ],
+       [
+        -28.3011,
+        -18.1412
+       ],
+       [
+        -28.8889,
+        -17.827
+       ],
+       [
+        -29.4042,
+        -17.4042
+       ],
+       [
+        -29.827,
+        -16.8889
+       ],
+       [
+        -30.1412,
+        -16.3011
+       ],
+       [
+        -30.3347,
+        -15.6633
+       ],
+       [
+        -30.4,
+        -15
+       ],
+       [
+        -30.4,
+        15
+       ],
+       [
+        -30.3347,
+        15.6633
+       ],
+       [
+        -30.1412,
+        16.3011
+       ],
+       [
+        -29.827,
+        16.8889
+       ],
+       [
+        -29.4042,
+        17.4042
+       ],
+       [
+        -28.8889,
+        17.827
+       ],
+       [
+        -28.3011,
+        18.1412
+       ],
+       [
+        -27.6633,
+        18.3347
+       ],
+       [
+        -27,
+        18.4
+       ],
+       [
+        27,
+        18.4
+       ],
+       [
+        27.6633,
+        18.3347
+       ],
+       [
+        28.3011,
+        18.1412
+       ],
+       [
+        28.8889,
+        17.827
+       ],
+       [
+        29.4042,
+        17.4042
+       ],
+       [
+        29.827,
+        16.8889
+       ],
+       [
+        30.1412,
+        16.3011
+       ],
+       [
+        30.3347,
+        15.6633
+       ],
+       [
+        30.4,
+        15
+       ]
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nombre",
+   "nombre": "relieve nombre ({color})",
+   "rol": "nombre",
+   "z": [
+    3.2,
+    4.2
+   ],
+   "figs": []
+  },
+  {
+   "id": "chip",
+   "nombre": "bolsillo del chip NFC",
+   "subtipo": "negative_part",
+   "z": [
+    2,
+    2.4
+   ],
+   "figs": [
+    {
+     "outer": [
+      [
+       -12.5,
+       -12.5
+      ],
+      [
+       12.5,
+       -12.5
+      ],
+      [
+       12.5,
+       12.5
+      ],
+      [
+       -12.5,
+       12.5
+      ]
+     ],
+     "holes": []
+    }
+   ]
+  }
+ ],
+ "parametros": [
+  {
+   "id": "nombre",
+   "tipo": "texto",
+   "etiqueta": "Nombre",
+   "requerido": true,
+   "mayusculas": true,
+   "maxLargo": 16,
+   "fuentes": [
+    "../_comun/fuentes/Fredoka-Bold.ttf",
+    "../_comun/fuentes/Fredoka-Bold-Condensed.ttf"
+   ],
+   "preferirPrimeraHasta": 0.85,
+   "capMax": 11,
+   "capMin": 3.8,
+   "trazoMin": 0.64,
+   "perdidaMax": 0.08,
+   "rendijaMin": 0.7,
+   "tracking": 0.04,
+   "ojoMin": 2.4,
+   "borde": {
+    "mm": 0.8,
+    "pieza": "contorno"
+   },
+   "zona": [
+    {
+     "outer": [
+      [
+       -27,
+       -6
+      ],
+      [
+       27,
+       -6
+      ],
+      [
+       27,
+       15
+      ],
+      [
+       -27,
+       15
+      ]
+     ],
+     "holes": []
+    }
+   ],
+   "pieza": "nombre",
+   "ejemplo": "LUNA"
+  },
+  {
+   "id": "telefono",
+   "tipo": "telefono-qr",
+   "etiqueta": "Teléfono para el QR del reverso",
+   "requerido": false,
+   "ph": "+56 9 0000 0000",
+   "patron": "^\\+569\\d{8}$",
+   "prefijo": "tel:",
+   "pieza": "rev_oscuro",
+   "qr": {
+    "version": 2,
+    "ec": "Q",
+    "modulos": 25,
+    "modulo": 1.2,
+    "silencio": 2,
+    "centro": [
+     0,
+     0
+    ],
+    "soldadura": 0.4
+   }
+  }
+ ],
+ "instrucciones": {
+  "titulo": "Después de descargar",
+  "pasos": [
+   "Abre el 3MF en Creality Print. Asigna los carretes según la paleta de abajo (filamento 1, 2, 3…) y lamina. El perfil y la pausa ya vienen puestos.",
+   "Imprime. Cuando la impresora haga PAUSA (en la capa de 2,6 mm), pon el sticker NFC de 25 mm plano y centrado en el hueco, con el adhesivo hacia abajo. Apriétalo bien y reanuda.",
+   "Graba el chip con una app de NFC: Escribir → Añadir registro → Número de teléfono. Usa el mismo número del QR, si le pusiste QR."
+  ]
+ },
+ "armazon3mf": {
+  "entradas": [
+   {
+    "nombre": "[Content_Types].xml",
+    "texto": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\n <Default Extension=\"model\" ContentType=\"application/vnd.ms-package.3dmanufacturing-3dmodel+xml\"/>\n <Default Extension=\"png\" ContentType=\"image/png\"/>\n <Default Extension=\"gcode\" ContentType=\"text/x.gcode\"/>\n</Types>"
+   },
+   {
+    "nombre": "_rels/.rels",
+    "texto": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n <Relationship Target=\"/3D/3dmodel.model\" Id=\"rel-1\" Type=\"http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel\"/>\n <Relationship Target=\"/Auxiliaries/.thumbnails/thumbnail_3mf.png\" Id=\"rel-2\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail\"/>\n <Relationship Target=\"/Metadata/plate_1.png\" Id=\"rel-4\" Type=\"http://schemas.bambulab.com/package/2021/cover-thumbnail-middle\"/>\n<Relationship Target=\"/Metadata/plate_1_small.png\" Id=\"rel-5\" Type=\"http://schemas.bambulab.com/package/2021/cover-thumbnail-small\"/>\n</Relationships>"
+   },
+   {
+    "nombre": "Metadata/creality.config",
+    "texto": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<config>\n    <metadata key=\"Company\" value=\"Creality\"/>\n    <metadata key=\"Application\" value=\"Creality_Print\"/>\n    <metadata key=\"AppVersion\" value=\"7.2.2.5483\"/>\n    <metadata key=\"AppStage\" value=\"Release\"/>\n    <metadata key=\"FileVersion\" value=\"1.0\"/>\n    <metadata key=\"FileType\" value=\"Undefined\"/>\n    <metadata key=\"CreationDate\" value=\"2026-08-31\"/>\n</config>\n"
+   },
+   {
+    "nombre": "3D/3dmodel.model",
+    "genera": "modelo"
+   },
+   {
+    "nombre": "3D/_rels/3dmodel.model.rels",
+    "texto": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n <Relationship Target=\"/3D/Objects/object_1.model\" Id=\"rel-1\" Type=\"http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel\"/>\n</Relationships>\n"
+   },
+   {
+    "nombre": "3D/Objects/object_1.model",
+    "genera": "objetos"
+   },
+   {
+    "nombre": "Metadata/model_settings.config",
+    "genera": "piezas"
+   },
+   {
+    "nombre": "Metadata/project_settings.config",
+    "genera": "perfil"
+   },
+   {
+    "nombre": "Metadata/custom_gcode_per_layer.xml",
+    "texto": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<custom_gcodes_per_layer>\n<plate>\n<plate_info id=\"1\"/>\n<layer top_z=\"2.6\" type=\"1\" extruder=\"1\" color=\"\" extra=\"\" gcode=\"PAUSE\"/>\n<mode value=\"MultiAsSingle\"/>\n</plate>\n</custom_gcodes_per_layer>\n"
+   }
+  ],
+  "objetoCabecera": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\" xmlns:BambuStudio=\"http://schemas.bambulab.com/package/2021\" xmlns:p=\"http://schemas.microsoft.com/3dmanufacturing/production/2015/06\" requiredextensions=\"p\">\n <metadata name=\"Application\">Creality_Print V7.2.2.5483 Release</metadata>\n <metadata name=\"BambuStudio:3mfVersion\">1</metadata>\n <metadata name=\"Copyright\">Copyright (c) 2015 3MF Consortium. All rights reserved.</metadata>\n <metadata name=\"CreationDate\">2026-08-31</metadata>\n <metadata name=\"Description\"></metadata>\n <metadata name=\"DesignModelId\"></metadata>\n <metadata name=\"DesignRegion\"></metadata>\n <metadata name=\"Designer\"></metadata>\n <metadata name=\"DesignerCover\"></metadata>\n <metadata name=\"DesignerUserId\"></metadata>\n <metadata name=\"License\"></metadata>\n <metadata name=\"MakerLab\"></metadata>\n <metadata name=\"MakerLabFileId\"></metadata>\n <metadata name=\"MakerLabRegion\"></metadata>\n <metadata name=\"MakerLabVersion\"></metadata>\n <metadata name=\"MakerWorld_M1\">{{TITULO}}</metadata>\n <metadata name=\"ModificationDate\">2026-08-31</metadata>\n <metadata name=\"Origin\"></metadata>\n <metadata name=\"Title\">{{TITULO}}</metadata>\n ",
+  "modeloPlantilla": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<model unit=\"millimeter\" xml:lang=\"en-US\" xmlns=\"http://schemas.microsoft.com/3dmanufacturing/core/2015/02\" xmlns:BambuStudio=\"http://schemas.bambulab.com/package/2021\" xmlns:p=\"http://schemas.microsoft.com/3dmanufacturing/production/2015/06\" requiredextensions=\"p\">\n <metadata name=\"Application\">Creality_Print V7.2.2.5483 Release</metadata>\n <metadata name=\"BambuStudio:3mfVersion\">1</metadata>\n <metadata name=\"Copyright\">Copyright (c) 2015 3MF Consortium. All rights reserved.</metadata>\n <metadata name=\"CreationDate\">2026-08-31</metadata>\n <metadata name=\"Description\"></metadata>\n <metadata name=\"DesignModelId\"></metadata>\n <metadata name=\"DesignRegion\"></metadata>\n <metadata name=\"Designer\"></metadata>\n <metadata name=\"DesignerCover\"></metadata>\n <metadata name=\"DesignerUserId\"></metadata>\n <metadata name=\"License\"></metadata>\n <metadata name=\"MakerLab\"></metadata>\n <metadata name=\"MakerLabFileId\"></metadata>\n <metadata name=\"MakerLabRegion\"></metadata>\n <metadata name=\"MakerLabVersion\"></metadata>\n <metadata name=\"MakerWorld_M1\">{{TITULO}}</metadata>\n <metadata name=\"ModificationDate\">2026-08-31</metadata>\n <metadata name=\"Origin\"></metadata>\n <metadata name=\"Title\">{{TITULO}}</metadata>\n <resources>\n  <object id=\"100\" p:UUID=\"00000064-4852-030c-e2e1-4b98ab71126b\" type=\"model\">\n   <components>\n{{COMPONENTES}}\n   </components>\n  </object>\n </resources>\n <build>\n  <item objectid=\"100\" p:UUID=\"000003e8-55b7-1998-0492-438ba6d2c689\" transform=\"1 0 0 0 1 0 0 0 1 175 175 0\" printable=\"1\"/>\n </build>\n</model>\n"
+ }
+}

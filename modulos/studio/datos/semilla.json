@@ -1,0 +1,127 @@
+{
+  "params": {
+    "kwh": 200,
+    "manoObraHora": 5000,
+    "precioMaquina": 1000000,
+    "amortizacionAnios": 4,
+    "mermaPct": 0.1,
+    "tasaFalla": 0.1,
+    "capacidadDiaH": 12,
+    "margenes": {
+      "3d": 3,
+      "bordado": 2.5,
+      "costura": 1.5
+    },
+    "abonoPct": 0.4,
+    "validezCotizacionDias": 10
+  },
+  "productos": [
+    {
+      "id": "prod_ej_3d_001",
+      "sku": "EJ-IMP-001",
+      "nombre": "Llavero con nombre",
+      "categoria": "personalizados",
+      "oficio": "3d",
+      "material": "PLA",
+      "gramos": 12,
+      "horas": 0.5,
+      "horasTrabajo": 0.1,
+      "precio": 5000,
+      "stock": 0,
+      "foto": "",
+      "descripcion": "Llavero de ejemplo con el nombre en relieve, impreso en dos colores.",
+      "activo": true
+    },
+    {
+      "id": "prod_ej_3d_002",
+      "sku": "EJ-IMP-002",
+      "nombre": "Posavasos hexagonal",
+      "categoria": "sin-categoria",
+      "oficio": "3d",
+      "material": "PETG",
+      "gramos": 30,
+      "horas": 1,
+      "horasTrabajo": 0.1,
+      "precio": 9000,
+      "stock": 0,
+      "foto": "",
+      "descripcion": "Posavasos de ejemplo, resistente al calor suave y fácil de lavar.",
+      "activo": true
+    },
+    {
+      "id": "prod_ej_3d_003",
+      "sku": "EJ-IMP-003",
+      "nombre": "Organizador de escritorio",
+      "categoria": "empresas",
+      "oficio": "3d",
+      "material": "PLA",
+      "gramos": 120,
+      "horas": 4,
+      "horasTrabajo": 0.2,
+      "precio": 16000,
+      "stock": 0,
+      "foto": "",
+      "descripcion": "Organizador de ejemplo con tres compartimentos para lápices y clips.",
+      "activo": true
+    },
+    {
+      "id": "prod_ej_bor_001",
+      "sku": "EJ-BOR-001",
+      "nombre": "Banderín de nombre en tela",
+      "categoria": "bordado-costura",
+      "oficio": "bordado",
+      "material": "PLA",
+      "gramos": 0,
+      "horas": 0,
+      "horasTrabajo": 1.5,
+      "precio": 26000,
+      "stock": 0,
+      "foto": "",
+      "descripcion": "Guirnalda de ejemplo con el nombre, cada letra en su propia tela.",
+      "activo": true
+    },
+    {
+      "id": "prod_ej_cos_001",
+      "sku": "EJ-COS-001",
+      "nombre": "Funda de cojín",
+      "categoria": "bordado-costura",
+      "oficio": "costura",
+      "material": "PLA",
+      "gramos": 0,
+      "horas": 0,
+      "horasTrabajo": 2,
+      "precio": 12000,
+      "stock": 0,
+      "foto": "",
+      "descripcion": "Funda de ejemplo de 40 x 40 cm con cierre oculto.",
+      "activo": true
+    }
+  ],
+  "clientes": [
+    {
+      "id": "cli_ej_1",
+      "nombre": "Panadería La Espiga (ejemplo)",
+      "contacto": "+56 9 0000 0000",
+      "notas": "Cliente de ejemplo: encarga llaveros para su aniversario",
+      "activo": true
+    },
+    {
+      "id": "cli_ej_2",
+      "nombre": "Estudio Lomas (ejemplo)",
+      "contacto": "+56 9 0000 0001",
+      "notas": "Cliente de ejemplo: pide organizadores para su oficina",
+      "activo": true
+    },
+    {
+      "id": "cli_ej_3",
+      "nombre": "María Ejemplo",
+      "contacto": "+56 9 0000 0002",
+      "notas": "Cliente de ejemplo: banderín para un cumpleaños",
+      "activo": true
+    }
+  ],
+  "filamentos": [],
+  "pedidos": [],
+  "cotizaciones": [],
+  "movimientos": []
+}

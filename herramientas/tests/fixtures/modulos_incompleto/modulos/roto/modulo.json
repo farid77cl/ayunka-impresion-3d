@@ -1,0 +1,24 @@
+{
+  "nombre": "roto",
+  "corre_en": "pi",
+  "depende_de": [
+    {
+      "obligatorio": true,
+      "para_que": "x"
+    }
+  ],
+  "runtimes": [
+    {
+      "nombre": "python3"
+    }
+  ],
+  "apt": [],
+  "pip": [],
+  "npm": [],
+  "docker": [],
+  "cdn": [],
+  "servicios": [],
+  "puertos": [],
+  "systemd": [],
+  "secretos": []
+}

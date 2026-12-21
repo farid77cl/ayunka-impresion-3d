@@ -1,0 +1,23 @@
+{
+  "nombre": "b",
+  "resumen": "Módulo de ejemplo b",
+  "corre_en": "navegador",
+  "solo_k2": false,
+  "depende_de": [
+    {
+      "modulo": "a",
+      "obligatorio": true,
+      "para_que": "x"
+    }
+  ],
+  "runtimes": [],
+  "apt": [],
+  "pip": [],
+  "npm": [],
+  "docker": [],
+  "cdn": [],
+  "servicios": [],
+  "puertos": [],
+  "systemd": [],
+  "secretos": []
+}

@@ -1,0 +1,7 @@
+[Unit]
+Description=Vigía de la cámara (reinicia go2rtc si no entrega fotos)
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/ayunka/camara/camara.env
+ExecStart=/usr/local/bin/vigia_camara.sh

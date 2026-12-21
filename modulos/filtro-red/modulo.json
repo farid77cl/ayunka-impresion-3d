@@ -1,0 +1,23 @@
+{
+  "nombre": "filtro-red",
+  "resumen": "Cierra por la red local los puertos internos de la Pi (cámara, asistente, Spoolman) para que solo los usen tú y Tailscale",
+  "corre_en": "pi",
+  "solo_k2": false,
+  "depende_de": [],
+  "runtimes": [],
+  "apt": [
+    {
+      "paquete": "iptables",
+      "obligatorio": true,
+      "para_que": "pone y quita las reglas que cierran los puertos"
+    }
+  ],
+  "pip": [],
+  "npm": [],
+  "docker": [],
+  "cdn": [],
+  "servicios": [],
+  "puertos": [],
+  "systemd": ["pi-filtro-lan.service"],
+  "secretos": []
+}

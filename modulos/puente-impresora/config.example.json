@@ -1,0 +1,8 @@
+{
+  "impresoraIp": "192.0.2.10",
+  "espacio": "ayunka",
+  "supabaseUrl": "https://tu-proyecto.supabase.co",
+  "supabaseKey": "tu-llave-publica",
+  "correo": "correo-de-la-cuenta-del-taller",
+  "contrasena": "contrasena-de-la-cuenta-del-taller"
+}

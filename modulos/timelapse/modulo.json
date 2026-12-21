@@ -1,0 +1,41 @@
+{
+  "nombre": "timelapse",
+  "resumen": "Saca una foto por capa mientras la impresora imprime y arma un video al terminar",
+  "corre_en": "pi",
+  "solo_k2": false,
+  "depende_de": [
+    {
+      "modulo": "camara",
+      "obligatorio": true,
+      "para_que": "entrega las fotos de la cámara por go2rtc (:1984), que el timelapse pide una por capa"
+    }
+  ],
+  "runtimes": [
+    {
+      "nombre": "python3",
+      "minimo": "3.11",
+      "para_que": "corre timelapse.py, que solo usa la biblioteca estándar"
+    }
+  ],
+  "apt": [
+    {
+      "paquete": "ffmpeg",
+      "obligatorio": true,
+      "para_que": "arma el video con las fotos al terminar cada impresión"
+    }
+  ],
+  "pip": [],
+  "npm": [],
+  "docker": [],
+  "cdn": [],
+  "servicios": [
+    {
+      "nombre": "moonraker",
+      "obligatorio": true,
+      "para_que": "la impresora dice por ahí si está imprimiendo y en qué capa va (el timelapse solo lee)"
+    }
+  ],
+  "puertos": [],
+  "systemd": ["k2-timelapse.service"],
+  "secretos": []
+}

@@ -1,0 +1,14 @@
+[Unit]
+Description=Filtro de la red local en la Pi (cierra los puertos internos por la interfaz de la LAN)
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=-/etc/ayunka/filtro-red/filtro-red.env
+ExecStart=/usr/local/sbin/filtro-red.sh alta
+ExecStop=/usr/local/sbin/filtro-red.sh baja
+
+[Install]
+WantedBy=multi-user.target

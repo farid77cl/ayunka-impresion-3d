@@ -1,0 +1,9 @@
+config.js
+*.env
+!*.example.env
+node_modules/
+**/tests/.cache/
+__pycache__/
+config.json
+!config.example.json
+registro.log

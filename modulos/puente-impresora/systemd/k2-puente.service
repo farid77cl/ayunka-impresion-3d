@@ -1,0 +1,21 @@
+[Unit]
+Description=Puente de la impresora (K2 por WebSocket hacia Supabase)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ayunka/puente-impresora
+Environment=AYUNKA_PUENTE_CONFIG=/etc/ayunka/puente-impresora/config.json
+ExecStart=/usr/bin/env node k2-puente.js
+Restart=always
+RestartSec=10
+# Código 2: falta la configuración o no trae credenciales. Reintentar no la arregla.
+RestartPreventExitStatus=2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

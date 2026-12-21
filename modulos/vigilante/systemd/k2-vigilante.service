@@ -1,0 +1,24 @@
+[Unit]
+Description=Vigilante de impresoras (Moonraker -> ntfy)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=k2asist
+Group=k2asist
+StateDirectory=k2-vigilante
+WorkingDirectory=/opt/ayunka/vigilante
+Environment=PYTHONUNBUFFERED=1
+# El tópico de ntfy: systemd lo lee como root antes de soltar privilegios; el «-» deja pasar si el módulo avisos no está.
+EnvironmentFile=-/etc/ayunka/avisos/avisos.env
+ExecStart=/usr/bin/python3 /opt/ayunka/vigilante/vigilante.py
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

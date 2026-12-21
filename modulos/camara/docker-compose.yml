@@ -1,0 +1,15 @@
+# go2rtc: toma la cámara de la impresora y la reparte como foto suelta, RTSP y WebRTC.
+# Red host: usa los puertos 1984 (api), 8554 (rtsp) y 8555 (webrtc) de la Pi.
+# El nombre del contenedor es fijo: el vigía lo reinicia por ese nombre (no cambia con la carpeta donde viva el módulo).
+# La imagen va fijada por versión y por huella (digest); cámbiala a propósito, nunca a «latest».
+services:
+  go2rtc:
+    container_name: go2rtc
+    image: alexxit/go2rtc:1.11.0@sha256:9d36e11da12b098efae2342c50f11e4531874762f4b275151ddb23fe8f3e2a81
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - /etc/ayunka/camara/go2rtc.yaml:/config/go2rtc.yaml:ro
+    environment:
+      # Tu zona horaria, por ejemplo TZ=America/Santiago en el shell o en un archivo .env junto a este.
+      - TZ=${TZ:-Etc/UTC}

@@ -1,0 +1,6 @@
+{
+  "formato": "catalogo/1",
+  "plantillas": [
+    { "id": "llavero-ejemplo", "archivo": "llavero-ejemplo.json", "nombre": "Llavero con nombre (ejemplo)" }
+  ]
+}

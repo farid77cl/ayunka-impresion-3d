@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Studio">
+<rect width="64" height="64" rx="14" fill="#ECE6DA"/>
+<rect x="14" y="12" width="36" height="45" rx="6" fill="#5F7C8E"/>
+<rect x="19" y="19" width="26" height="33" rx="3" fill="#ECE6DA"/>
+<rect x="23" y="8" width="18" height="9" rx="3.5" fill="#2F3A40"/>
+<g fill="#CB5A52"><circle cx="24.5" cy="27" r="2.6"/><circle cx="24.5" cy="35.5" r="2.6"/><circle cx="24.5" cy="44" r="2.6"/></g>
+<g stroke="#2F3A40" stroke-width="3.2" stroke-linecap="round"><path d="M30 27h10M30 35.5h10M30 44h6"/></g>
+</svg>

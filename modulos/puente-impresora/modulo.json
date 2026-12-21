@@ -1,0 +1,57 @@
+{
+  "nombre": "puente-impresora",
+  "resumen": "Lee el estado de la K2 por WebSocket y lo escribe en Supabase para la vista Historial K2 de Studio",
+  "corre_en": "pc-o-pi",
+  "solo_k2": true,
+  "depende_de": [
+    {
+      "modulo": "nube",
+      "obligatorio": true,
+      "para_que": "trae la tabla impresora_estado donde el puente escribe el estado"
+    }
+  ],
+  "runtimes": [
+    {
+      "nombre": "node",
+      "minimo": "22.23.5",
+      "para_que": "corre el puente"
+    }
+  ],
+  "apt": [],
+  "pip": [],
+  "npm": [
+    {
+      "paquete": "@supabase/supabase-js",
+      "version": "2.120.1",
+      "para_que": "inicia sesión y escribe en Supabase"
+    },
+    {
+      "paquete": "ws",
+      "version": "8.23.4",
+      "para_que": "habla por WebSocket con la K2"
+    }
+  ],
+  "docker": [],
+  "cdn": [],
+  "servicios": [
+    {
+      "nombre": "supabase",
+      "obligatorio": true,
+      "para_que": "guarda el estado de la impresora y la cuenta del taller con la que el puente entra"
+    }
+  ],
+  "puertos": [],
+  "systemd": ["k2-puente.service"],
+  "secretos": [
+    {
+      "nombre": "correo y contrasena",
+      "donde": "/etc/ayunka/puente-impresora/config.json",
+      "para_que": "la cuenta del taller con la que el puente entra a Supabase"
+    },
+    {
+      "nombre": "supabaseKey",
+      "donde": "/etc/ayunka/puente-impresora/config.json",
+      "para_que": "la llave pública del proyecto de Supabase"
+    }
+  ]
+}

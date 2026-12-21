@@ -1,0 +1,21 @@
+[Unit]
+Description=Stock de filamento en tiendas (una lectura al día)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# Usuario temporal de systemd: lo único que guarda es su carpeta de estado, /var/lib/stock-tiendas (el historial en CSV).
+DynamicUser=yes
+StateDirectory=stock-tiendas
+# NTFY_TOPICO y NTFY_SERVIDOR; systemd lo lee como root, así avisos.env puede seguir en modo 600. El «-» deja correr sin él.
+EnvironmentFile=-/etc/ayunka/avisos/avisos.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/ayunka/stock-tiendas/stock_tiendas.py --avisar --salida /var/lib/stock-tiendas --vigilar /etc/ayunka/stock-tiendas/vigilar.json
+# El «+» lo corre como root: publica solo stock.json y vigilar.json, y solo si el tablero creó /srv/portada/tiendas.
+# El historial en CSV no sale de /var/lib/stock-tiendas.
+ExecStartPost=+/bin/sh -c 'if [ -d /srv/portada/tiendas ] && [ -f /var/lib/stock-tiendas/stock.json ]; then install -m 644 /var/lib/stock-tiendas/stock.json /srv/portada/tiendas/; if [ -f /etc/ayunka/stock-tiendas/vigilar.json ]; then install -m 644 /etc/ayunka/stock-tiendas/vigilar.json /srv/portada/tiendas/; fi; fi'
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes

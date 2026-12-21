@@ -1,0 +1,17 @@
+{
+  "nombre": "calculadora",
+  "resumen": "Calcula el costo y el precio sugerido de una pieza (impresión 3D, bordado o costura)",
+  "corre_en": "navegador",
+  "solo_k2": false,
+  "depende_de": [],
+  "runtimes": [],
+  "apt": [],
+  "pip": [],
+  "npm": [],
+  "docker": [],
+  "cdn": [],
+  "servicios": [],
+  "puertos": [],
+  "systemd": [],
+  "secretos": []
+}
