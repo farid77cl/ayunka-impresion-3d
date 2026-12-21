@@ -350,7 +350,7 @@ const HOST=location.hostname||'mi-pi.local';
 const SPOOLMAN=`http://${HOST}:7912`, GEMMA=`http://${HOST}:8090`;
 const TEMAS=['auto','light','dark'], TEMA_TXT={auto:'tema del sistema',light:'claro',dark:'oscuro'}, TEMA_ICO={auto:'◐',light:'☀',dark:'☾'};
 
-let CAMARA_OK=null, TIENDAS_OK=null, SIN_ASISTENTE=false;
+let CAMARA_OK=null, TIENDAS_OK=null, STUDIO_OK=null, TIMELAPSE_OK=null, SPOOLMAN_FALTA=false, SIN_ASISTENTE=false;
 let datos=null, recibido=0, fallando=false, ordenPrevio=null, firmaPrevia='', necesidadPrevia=null, cargando=false;
 let tema=localStorage.getItem('tablero-tema'); if(!TEMAS.includes(tema))tema='auto';
 /* Fotos de la cámara: se bajan como blob y el <img> cambia solo cuando la nueva llegó (sin parpadeo al repintar) */
@@ -615,6 +615,7 @@ function bobina(r,g,usando){
   return `<div class="spool"><span class="slot">${esc(r.slot)}</span><span class="sname">${esc([r.marca,r.nombre].filter(Boolean).join(' '))}${herr}</span><span class="grams ${sinRelevo?'bad':''}">${gr!=null?Math.round(gr)+' g':'¿? g'}</span><span class="sbar"><i style="--c:${esc(r.color||'transparent')};width:${p.toFixed(1)}%"></i></span>${nota}</div>`;
 }
 function filamento(ps){
+  if(!datos.bobinas_ok&&SPOOLMAN_FALTA)return `<div class="box">${svg('idle')}<p>Spoolman no está configurado, así que no hay filamento cargado que mostrar. Es opcional.</p></div>`;
   if(!datos.bobinas_ok)return `<div class="box bad">${svg('warn')}<p><b>Spoolman no responde.</b> No se puede mostrar el filamento cargado; las impresoras siguen al día. <a href="${SPOOLMAN}">Abrir Spoolman</a></p></div>`;
   const con=ps.filter(p=>p.ranuras&&p.ranuras.length);
   if(!con.length)return `<div class="box">${svg('idle')}<p>Ninguna impresora tiene bobinas asignadas. Asígnalas en <a href="${GEMMA}">Bobina en cada herramienta</a>.</p></div>`;
@@ -774,11 +775,12 @@ function cancelarImpresionK2() {
 
 /* ===== Accesos rápidos (no dependen del asistente) ===== */
 function hub(){
+  const fluidd=datos&&datos.impresoras&&datos.impresoras[0]&&datos.impresoras[0].fluidd;
   return `<section class="sec" id="sec-hub"><h2>Accesos Rápidos</h2>
         <div class="hub-grid">
-          <a class="hub-card" href="http://${location.hostname}:4408/" target="_blank"><b>Fluidd</b><span>Control K2 & ejes</span></a>
+          ${fluidd?`<a class="hub-card" href="${url(fluidd)}" target="_blank"><b>Fluidd</b><span>Control K2 & ejes</span></a>`:''}
           <a class="hub-card" href="http://${location.hostname}:7912/" target="_blank"><b>Spoolman</b><span>Inventario bobinas</span></a>
-          <a class="hub-card" href="/timelapse/" target="_blank"><b>Timelapses</b><span>Videos K2</span></a>
+          ${TIMELAPSE_OK===true?'<a class="hub-card" href="/timelapse/" target="_blank"><b>Timelapses</b><span>Videos K2</span></a>':''}
           ${TIENDAS_OK===true?'<a class="hub-card" href="/tiendas/" target="_blank"><b>Tiendas</b><span>Precios insumos</span></a>':''}
         </div></section>`;
 }
@@ -821,6 +823,10 @@ function pintar(){
     btnTema.setAttribute('aria-label', `Tema: ${TEMA_TXT[tema]}`);
   }
 
+  // la cabecera se arma una sola vez: las pestañas de otros módulos se muestran u ocultan aquí
+  document.querySelector('.suite-tab[data-vista="studio"]').style.display=STUDIO_OK===true?'':'none';
+  document.querySelector('a.suite-tab').style.display=TIMELAPSE_OK===true?'':'none';
+
   const s=recibido?Math.round((Date.now()-recibido)/1000):0;
   if(SIN_ASISTENTE){
     // /api/tablero no existe: el módulo asistente no está instalado. Sin impresoras que mostrar, quedan los accesos.
@@ -842,7 +848,7 @@ function pintar(){
       +`<aside class="rail"><section class="sec" id="sec-filamento"><h2>Filamento</h2>${filamento(ps)}</section>`
       +hub()
       +`<section class="sec" id="sec-avisos"><h2>Avisos</h2>${avisos()}</section>`
-      +`<section class="sec" id="sec-timelapses"><h2>Timelapses <a href="${url(datos.timelapse_url||'/timelapse/')}">Ver todos →</a></h2>${timelapses()}</section></aside>`
+      +(TIMELAPSE_OK===true?`<section class="sec" id="sec-timelapses"><h2>Timelapses <a href="${url(datos.timelapse_url||'/timelapse/')}">Ver todos →</a></h2>${timelapses()}</section>`:'')+`</aside>`
       +`<section class="sec jobs-sec" id="sec-trabajos"><h2>Últimos trabajos</h2>${trabajos(ps)}</section>`
       +`<p class="foot">Fuera del taller, prende Tailscale para que abran Fluidd, Spoolman y Gemma.</p></div>`;
   }
@@ -862,11 +868,15 @@ function pildora(){
   el.classList.toggle('warn',s>=30&&s<60);el.classList.toggle('bad',s>=60);
   if(s>=60&&fallando&&!document.querySelector('.stale'))pintar();
 }
-/* Lo que depende de otro módulo solo se muestra si responde: la cámara (go2rtc) y las tiendas (stock.json) */
-async function sondear(ruta,metodo){try{return (await fetch(ruta,{cache:'no-store',method:metodo})).ok;}catch(e){return false;}}
+/* Lo que depende de otro módulo solo se muestra si responde: la cámara (go2rtc), las tiendas (stock.json), Studio y los timelapses.
+   De Spoolman solo interesa si su ruta existe: 404 es que nunca se configuró y no merece una alerta. */
+async function sondear(ruta,metodo){try{return await fetch(ruta,{cache:'no-store',method:metodo});}catch(e){return {ok:false};}}
 async function sondas(){
-  const [c,t]=await Promise.all([sondear('/camara/streams','GET'),sondear('/tiendas/stock.json','HEAD')]);
-  if(c!==CAMARA_OK||t!==TIENDAS_OK){CAMARA_OK=c;TIENDAS_OK=t;if(datos||SIN_ASISTENTE)pintar();}
+  const [c,t,st,tl,sp]=await Promise.all([sondear('/camara/streams','GET'),sondear('/tiendas/stock.json','HEAD'),
+    sondear('/studio/','HEAD'),sondear('/timelapse/','HEAD'),sondear('/api/spoolman/info','HEAD')]);
+  const falta=sp.status===404;
+  if(c.ok!==CAMARA_OK||t.ok!==TIENDAS_OK||st.ok!==STUDIO_OK||tl.ok!==TIMELAPSE_OK||falta!==SPOOLMAN_FALTA){
+    CAMARA_OK=c.ok;TIENDAS_OK=t.ok;STUDIO_OK=st.ok;TIMELAPSE_OK=tl.ok;SPOOLMAN_FALTA=falta;if(datos||SIN_ASISTENTE)pintar();}
 }
 async function refrescar(){
   if(cargando)return;cargando=true;

@@ -1,5 +1,5 @@
-// La página del tablero con Playwright: lo que depende de otro módulo (cámara y tiendas) solo se muestra si ese módulo
-// responde. Se salta con el motivo claro si Playwright o el navegador no se pueden cargar.
+// La página del tablero con Playwright: lo que depende de otro módulo (cámara, tiendas, Studio y timelapses) solo se muestra
+// si ese módulo responde. Se salta con el motivo claro si Playwright o el navegador no se pueden cargar.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
@@ -16,21 +16,23 @@ async function cargar() {
   try { pw = comun.cargarPlaywright(); } catch (e) { saltar = `no se pudo cargar Playwright: ${e.message}`; }
 }
 
-// Abre la página con /camara/streams y /tiendas/stock.json respondiendo con esos códigos; devuelve lo que se ve.
-async function mirar({ camara, tiendas, asistente = 200 }) {
+// Abre la página con las rutas de cada módulo respondiendo con esos códigos; devuelve lo que se ve.
+async function mirar({ camara, tiendas, asistente = 200, studio = 200, timelapse = 200, spoolman = 200, datos = FIJO }) {
   const servidor = comun.servir(MODULO);
   await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
   const navegador = await pw.chromium.launch();
   try {
     const pagina = await navegador.newPage();
     const pedidas = [];
-    await pagina.route('**/api/tablero', (r) => r.fulfill({ status: asistente, contentType: 'application/json', body: asistente === 200 ? JSON.stringify(FIJO) : '{}' }));
+    await pagina.route('**/api/tablero', (r) => r.fulfill({ status: asistente, contentType: 'application/json', body: asistente === 200 ? JSON.stringify(datos) : '{}' }));
     await pagina.route('**/camara/**', (r) => {
       pedidas.push(new URL(r.request().url()).pathname);
       r.fulfill({ status: camara, contentType: 'application/json', body: '{}' });
     });
     await pagina.route('**/tiendas/stock.json', (r) => r.fulfill({ status: tiendas, contentType: 'application/json', body: '{}' }));
-    await pagina.route('**/studio/', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>studio</p>' }));
+    await pagina.route('**/studio/', (r) => r.fulfill({ status: studio, contentType: 'text/html', body: '<p>studio</p>' }));
+    await pagina.route('**/timelapse/', (r) => r.fulfill({ status: timelapse, contentType: 'text/html', body: '<p>fotos</p>' }));
+    await pagina.route('**/api/spoolman/info', (r) => r.fulfill({ status: spoolman, contentType: 'application/json', body: '{}' }));
     await pagina.goto(`http://127.0.0.1:${servidor.address().port}/index.html`, { waitUntil: 'load' });
     await pagina.waitForSelector('#sec-hub', { timeout: 10000 });
     await pagina.waitForTimeout(600); // deja que terminen las sondas y el repintado
@@ -41,6 +43,11 @@ async function mirar({ camara, tiendas, asistente = 200 }) {
       accesos: await pagina.locator('#sec-hub a').count(),
       texto: await pagina.locator('#vista-taller').innerText(),
       pedidas,
+      studio: await pagina.locator('.suite-tab[data-vista="studio"]:visible').count(),
+      galeria: await pagina.locator('a.suite-tab[href="/timelapse/"]:visible').count(),
+      timelapses: await pagina.locator('a[href="/timelapse/"]:visible').count(),
+      fluidd: await pagina.locator('#sec-hub a', { hasText: 'Fluidd' }).evaluateAll((a) => a.map((x) => x.getAttribute('href'))),
+      alertaSpoolman: await pagina.locator('#sec-filamento .box.bad').count(),
     };
   } finally {
     await navegador.close();
@@ -88,4 +95,43 @@ test('con /api/tablero en 404 (sin asistente) se oculta lo de las impresoras, se
   assert.ok(v.accesos >= 3, `accesos: ${v.accesos}`);
   assert.ok(v.tiendas >= 1, 'las tiendas siguen si responden');
   assert.strictEqual((await mirar({ camara: 200, tiendas: 404, asistente: 404 })).tiendas, 0);
+});
+
+test('sin /studio/ ni /timelapse/ no hay pestañas ni acceso a ellos', async (t) => {
+  await cargar();
+  if (saltar) return t.skip(saltar);
+  for (const asistente of [200, 404]) {
+    const v = await mirar({ camara: 200, tiendas: 200, studio: 404, timelapse: 404, asistente });
+    assert.deepStrictEqual([v.studio, v.galeria, v.timelapses], [0, 0, 0], `asistente ${asistente}`);
+  }
+});
+
+test('con /studio/ y /timelapse/ respondiendo se muestran', async (t) => {
+  await cargar();
+  if (saltar) return t.skip(saltar);
+  const v = await mirar({ camara: 200, tiendas: 200 });
+  assert.deepStrictEqual([v.studio, v.galeria], [1, 1]);
+  assert.ok(v.timelapses >= 2, `enlaces: ${v.timelapses}`);
+});
+
+test('el acceso Fluidd usa la dirección de la primera impresora y sin impresoras no aparece', async (t) => {
+  await cargar();
+  if (saltar) return t.skip(saltar);
+  const fluidd = 'http://impresora.invalid:4408/';
+  const datos = { ...FIJO, impresoras: [{ ...FIJO.impresoras[0], fluidd }] };
+  assert.deepStrictEqual((await mirar({ camara: 200, tiendas: 200, datos })).fluidd, [fluidd]);
+  assert.deepStrictEqual((await mirar({ camara: 200, tiendas: 200, datos: { ...FIJO, impresoras: [] } })).fluidd, []);
+  assert.deepStrictEqual((await mirar({ camara: 200, tiendas: 200, asistente: 404 })).fluidd, []);
+});
+
+test('Spoolman sin configurar (404) avisa en tono neutro; configurado y caído, en rojo', async (t) => {
+  await cargar();
+  if (saltar) return t.skip(saltar);
+  const datos = { ...FIJO, bobinas_ok: false };
+  const sin = await mirar({ camara: 200, tiendas: 200, spoolman: 404, datos });
+  assert.strictEqual(sin.alertaSpoolman, 0);
+  assert.match(sin.texto, /Spoolman no está configurado/);
+  const caido = await mirar({ camara: 200, tiendas: 200, spoolman: 502, datos });
+  assert.strictEqual(caido.alertaSpoolman, 1);
+  assert.match(caido.texto, /Spoolman no responde/);
 });

@@ -10,7 +10,8 @@ Instala la página del tablero y el contenedor `portada` (nginx con la etiqueta 
 
 - **La página** (`/`): una tarjeta por impresora con su avance, su cámara y sus temperaturas, el filamento por color con
   aviso de relevo, los avisos, los últimos trabajos y los timelapses. Lo que depende de otro módulo solo se muestra si
-  ese módulo responde: sin `/camara/` no hay cámaras, y sin `/tiendas/stock.json` no hay acceso a las tiendas.
+  ese módulo responde: sin `/camara/` no hay cámaras, sin `/tiendas/stock.json` no hay acceso a las tiendas, sin `/studio/`
+  no hay pestaña de Studio y sin `/timelapse/` no hay galería ni timelapses. El acceso a Fluidd abre el de tu impresora.
 - **Los trozos de nginx:** cada módulo que se ve en el tablero trae su `nginx/<módulo>.conf` y su instalador lo deja en
   `/etc/ayunka/tablero.d/`. Hoy son `asistente` (`/api/tablero`), `camara` (`/camara/`), `timelapse` (`/timelapse/`) y
   `studio` (`/studio/`). Si instalas el tablero después, recoge los de los módulos que ya estaban.
@@ -109,7 +110,7 @@ vacío significa «sin esa ruta»: el instalador no genera su trozo (y quita el 
 - `SPOOLMAN_URL`: Spoolman visto desde el contenedor (`host.docker.internal` es la Pi); da la ruta `/api/spoolman/`.
 
 Un módulo propio se cuelga igual que los demás: deja un archivo `.conf` con sus `location` en `/etc/ayunka/tablero.d/`
-y recarga con `docker exec portada nginx -s reload`. Un trozo que sea un `server` completo (por ejemplo, otra página en
+y recarga con `sudo docker exec portada nginx -s reload`. Un trozo que sea un `server` completo (por ejemplo, otra página en
 otro nombre de host) va en `/etc/ayunka/tablero.d/servidores/`.
 
 ## Probar que funciona
@@ -117,10 +118,10 @@ otro nombre de host) va en `/etc/ayunka/tablero.d/servidores/`.
 ```
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost/          # 200
 curl -s http://localhost/api/tablero | head -c 200                  # el JSON del asistente
-docker exec portada nginx -t                                        # syntax is ok
+sudo docker exec portada nginx -t                                   # syntax is ok
 ```
 
-Abre `http://mi-pi.local/` en el navegador. Pruebas del módulo (desde la raíz del repo): `node --test 'modulos/tablero/tests/*.test.js'`.
+Abre `http://<nombre o IP de tu Pi>/` en el navegador. Pruebas del módulo (desde la raíz del repo): `node --test 'modulos/tablero/tests/*.test.js'`.
 Las de nginx usan Docker y la imagen fijada; si no hay Docker, se saltan diciendo por qué.
 
 ## Desinstalar
