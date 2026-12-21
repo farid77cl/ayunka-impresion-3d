@@ -245,6 +245,18 @@ def _secciones(repo, nombre):
     return [(t, "\n".join(c).strip()) for t, c in res]
 
 
+def _recorte(cuerpo, tope=14):
+    """Las primeras `tope` líneas; si el corte cae dentro de un bloque de código, sigue hasta cerrarlo."""
+    res, abierto = [], False
+    for linea in cuerpo.splitlines():
+        if len(res) >= tope and not abierto:
+            break
+        res.append(linea)
+        if linea.lstrip().startswith("```"):
+            abierto = not abierto
+    return "\n".join(res)
+
+
 def _aplicar(lista):
     for p in lista:
         if p["tipo"] == "imagen" and os.environ.get("SIN_DOCKER") == "1":
@@ -324,11 +336,12 @@ def instalar(args, repo=REPO):
     print("INSTALAR_OK " + " ".join(lista))
     for k, _, _ in todos:
         for titulo, cuerpo in _secciones(repo, k):
-            print(f"\n--- {k}: {titulo}\n" + "\n".join(cuerpo.splitlines()[:14]))
+            print(f"\n--- {k}: {titulo}\n" + _recorte(cuerpo))
     return 0
 
 
 def main(argv=None):
+    sys.stdout.reconfigure(line_buffering=True)  # hacia un archivo, el plan no debe salir después de apt
     args = sys.argv[1:] if argv is None else argv
     repo = REPO
     for a in args:

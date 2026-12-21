@@ -246,3 +246,35 @@ def test_bloque_pegado_en_orden_llega_al_instalador_del_modulo(tmp_path):
     assert r.returncode == 0, r.stdout + r.stderr
     assert (raiz / "marca").read_text().strip() == "llego"
     assert (raiz / "npm_en").read_text().strip().endswith("modulos/uno")
+
+
+def _repo_con_readme(tmp_path, cuerpo):
+    mod = tmp_path / "modulos" / "demo"
+    mod.mkdir(parents=True)
+    (tmp_path / "herramientas").mkdir()
+    (tmp_path / "herramientas" / "versiones.json").write_text(json.dumps(VERS), encoding="utf-8")
+    vacio = dict(COMPLETO, runtimes=[], apt=[], pip=[], npm=[], docker=[])
+    (mod / "modulo.json").write_text(json.dumps(vacio), encoding="utf-8")
+    (mod / "README.md").write_text(cuerpo, encoding="utf-8")
+    return tmp_path
+
+
+def test_el_resumen_final_no_corta_un_bloque_de_codigo(tmp_path, monkeypatch, capsys):
+    bloque = "\n".join(["```json"] + [f'  "clave{i}": {i},' for i in range(30)] + ["```"])
+    repo = _repo_con_readme(tmp_path, f"# demo\n\n## Configurar\n\nEdita:\n\n{bloque}\n\nDespués del bloque.\n")
+    monkeypatch.setattr(requisitos, "exigir_sudo", lambda: None)
+    requisitos.instalar(["--si", "demo"], repo)
+    resumen = capsys.readouterr().out.split("--- demo: Configurar\n", 1)[1]
+    assert resumen.rstrip().endswith('"clave29": 29,\n```')
+    assert "Después del bloque." not in resumen
+
+
+def test_la_salida_a_un_archivo_queda_en_orden(tmp_path):
+    repo = _repo_con_readme(tmp_path, "# demo\n")
+    salida = tmp_path / "salida.txt"
+    codigo = ("import subprocess, sys; sys.path.insert(0, sys.argv[1]); import requisitos; "
+              "requisitos.main(['--orden', 'demo', '--raiz=' + sys.argv[2]]); subprocess.run(['echo', 'despues'])")
+    env = {"PATH": "/usr/bin:/bin"}
+    with salida.open("w") as f:
+        subprocess.run([sys.executable, "-c", codigo, str(HERR), str(repo)], stdout=f, check=True, env=env)
+    assert salida.read_text().split() == ["demo", "despues"]
