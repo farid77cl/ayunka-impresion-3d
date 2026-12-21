@@ -184,7 +184,26 @@ def test_instalador_del_modulo_va_con_sudo_si_no_eres_root(monkeypatch, capsys):
     monkeypatch.setattr(requisitos, "_sudo", lambda: True)
     monkeypatch.setattr(requisitos, "node_instalado", lambda: None)
     requisitos.instalar(["--plan", "calculadora"], RAIZ)
-    assert "sudo -E bash modulos/calculadora/instalar.sh" in capsys.readouterr().out
+    salida = capsys.readouterr().out
+    assert "sudo --preserve-env=RAIZ,SIN_SYSTEMCTL,SIN_DOCKER," in salida
+    assert "bash modulos/calculadora/instalar.sh" in salida
+    assert "sudo -E" not in salida   # sudo-rs (Ubuntu 26.04) ignora -E y el instalador pierde RAIZ
+
+
+def test_el_instalador_real_conserva_raiz_con_sudo(monkeypatch, tmp_path):
+    """Lo que corre de verdad nombra las variables: con -E, sudo-rs las borraba y calculadora caía fuera de RAIZ."""
+    llamadas = []
+    monkeypatch.setattr(requisitos, "_sudo", lambda: True)
+    monkeypatch.setattr(requisitos, "exigir_sudo", lambda *a, **k: None)
+    monkeypatch.setattr(requisitos, "node_instalado", lambda: None)
+    monkeypatch.setattr(requisitos, "_aplicar", lambda ps: None)
+    monkeypatch.setattr(requisitos.subprocess, "run",
+                        lambda cmd, **kw: llamadas.append(cmd) or subprocess.CompletedProcess(cmd, 0))
+    monkeypatch.setattr(requisitos, "_secciones", lambda repo, k: [])
+    requisitos.instalar(["--si", "calculadora"], RAIZ)
+    cmd = [c for c in llamadas if "modulos/calculadora/instalar.sh" in c][0]
+    assert cmd[0] == "sudo" and "-E" not in cmd
+    assert any(a.startswith("--preserve-env=") and "RAIZ" in a.split("=", 1)[1].split(",") for a in cmd)
 
 
 def test_una_bandera_desconocida_se_rechaza_y_no_instala(monkeypatch, capsys):

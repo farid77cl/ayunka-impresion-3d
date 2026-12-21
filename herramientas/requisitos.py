@@ -195,6 +195,17 @@ def _sudo():
     return hasattr(os, "geteuid") and os.geteuid() != 0
 
 
+# Lo que los instaladores de los módulos leen del entorno, más el proxy. Se nombra una por una: sudo-rs
+# (el sudo de Ubuntu 26.04) ignora `sudo -E` y el instalador perdía RAIZ.
+CONSERVAR = ("RAIZ", "SIN_SYSTEMCTL", "SIN_DOCKER",
+             "http_proxy", "https_proxy", "no_proxy", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY")
+
+
+def _con_sudo():
+    """El prefijo para correr un instalador de módulo: vacío como root, sudo con las variables nombradas si no."""
+    return ["sudo", "--preserve-env=" + ",".join(CONSERVAR)] if _sudo() else []
+
+
 def exigir_sudo(euid=None, que=None):
     """Si no eres root y no hay sudo, para con un mensaje que dice cómo conseguirlo."""
     euid = os.geteuid() if euid is None else euid
@@ -285,7 +296,7 @@ def instalar(args, repo=REPO):
         if any(p["tipo"] == "node" for p in ps):
             node = vers["node"]["version"]
         propio = Path(repo) / "modulos" / k / "instalar.sh"
-        extra = f"{'sudo -E ' if _sudo() else ''}bash modulos/{k}/instalar.sh" if propio.is_file() else f"# {k} no trae instalar.sh: sigue su README"
+        extra = " ".join(_con_sudo() + ["bash", f"modulos/{k}/instalar.sh"]) if propio.is_file() else f"# {k} no trae instalar.sh: sigue su README"
         _imprimir(k, ps, extra)
         for s in mods[k].get("servicios", []):
             print(f"# servicio externo {'obligatorio' if s.get('obligatorio') else 'opcional'}: "
@@ -307,7 +318,7 @@ def instalar(args, repo=REPO):
         print(f"== {k}")
         _aplicar(ps)
         if tiene:
-            r = subprocess.run((["sudo", "-E"] if _sudo() else []) + ["bash", f"modulos/{k}/instalar.sh"], cwd=repo)
+            r = subprocess.run(_con_sudo() + ["bash", f"modulos/{k}/instalar.sh"], cwd=repo)
             if r.returncode != 0:
                 raise SystemExit(f"falló modulos/{k}/instalar.sh")
     print("INSTALAR_OK " + " ".join(lista))
