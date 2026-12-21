@@ -19,3 +19,4 @@ fi
 install -m 755 "$AQUI/probar-aviso.sh" "$BIN/ayunka-probar-aviso"
 
 echo "Siguiente paso: edita $CONF/avisos.env y corre ayunka-probar-aviso."
+echo "Cada vez que lo cambies, reinicia lo que tengas instalado: sudo systemctl restart k2-vigilante (y k2-asistente)."

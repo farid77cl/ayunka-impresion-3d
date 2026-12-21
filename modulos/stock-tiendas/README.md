@@ -129,8 +129,17 @@ probar una sola tienda, sin avisar y sin tocar el estado real:
 python3 /opt/ayunka/stock-tiendas/stock_tiendas.py --solo CICLA --salida /tmp/prueba-stock
 ```
 
-Con el tablero instalado, mira `http://mi-pi.local/tiendas/`. Pruebas del módulo (desde la raíz del repo, sin red):
-`cd modulos/stock-tiendas && python3 -m pip install -r requirements-dev.txt && python3 -m pytest tests -q`.
+Con el tablero instalado, mira `http://mi-pi.local/tiendas/`.
+
+Pruebas del módulo (sin red). Una Debian 13 no deja instalar con `pip` en el sistema, así que van en un entorno virtual. Desde la raíz del repo:
+
+```
+sudo apt-get install -y python3-venv
+cd modulos/stock-tiendas
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest tests -q
+```
 
 ## Desinstalar
 

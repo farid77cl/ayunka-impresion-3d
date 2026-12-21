@@ -62,7 +62,7 @@ llamado `go2rtc-go2rtc-1`. El nuevo comparte con él la red de la Pi y los mismo
 vez: el instalador lo detecta, **no levanta el nuevo** y te lo avisa. Quítalo una sola vez y vuelve a instalar:
 
 ```
-docker rm -f go2rtc-go2rtc-1
+sudo docker rm -f go2rtc-go2rtc-1
 sudo bash modulos/camara/instalar.sh
 ```
 

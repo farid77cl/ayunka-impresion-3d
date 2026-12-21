@@ -80,6 +80,14 @@ NTFY_TOPICO=tu-topico-secreto
 
 No lo compartas ni lo subas a ningún repositorio.
 
+**Reinicia lo que ya esté corriendo.** El vigilante y el asistente leen `avisos.env` solo al arrancar. Después de
+cambiarlo, reinicia los que tengas instalados (las tiendas no: leen el archivo en cada pasada):
+
+```
+sudo systemctl restart k2-vigilante
+sudo systemctl restart k2-asistente
+```
+
 **La app en el celular** (Android e iOS): instala «ntfy» desde Play Store, F-Droid o App Store, toca «+», escribe el
 mismo tópico y deja el servidor `ntfy.sh`. Desde ese momento el teléfono muestra cada aviso.
 

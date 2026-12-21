@@ -78,7 +78,7 @@ Servicio externo opcional: [ntfy](../../docs/servicios/ntfy.md): recibe los avis
 
 ## Configurar
 
-Edita `sudo nano /etc/ayunka/vigilante/printers.json` (el servicio la relee sola cuando cambia):
+Edita `sudo nano /etc/ayunka/vigilante/printers.json` (el servicio relee `printers.json` solo cuando cambia; `avisos.env` no):
 
 ```json
 {
@@ -111,6 +111,8 @@ Edita `sudo nano /etc/ayunka/vigilante/printers.json` (el servicio la relee sola
 3. Ese mismo archivo, si lo puede leer quien lo corre (por ejemplo, una prueba a mano como root).
 4. Si no hay tópico en ninguno, el vigilante arranca, escribe «avisos apagados: falta ntfy_topic» y sigue vigilando.
 
+`avisos.env` se lee al arrancar: si lo cambias, `sudo systemctl restart k2-vigilante` (y `k2-asistente`, si está instalado).
+
 ## Probar que funciona
 
 ```
@@ -126,7 +128,16 @@ sudo python3 /opt/ayunka/vigilante/vigilante.py --prueba
 ```
 
 Para ver qué descontaría del último trabajo terminado, sin escribir nada: `python3 /opt/ayunka/vigilante/vigilante.py --simular-descuento`.
-Pruebas del módulo (desde la raíz del repo): `cd modulos/vigilante && python3 -m pip install -r requirements-dev.txt && python3 -m pytest tests -q`.
+
+Pruebas del módulo. Una Debian 13 no deja instalar con `pip` en el sistema, así que van en un entorno virtual. Desde la raíz del repo:
+
+```
+sudo apt-get install -y python3-venv
+cd modulos/vigilante
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest tests -q
+```
 
 ## Desinstalar
 

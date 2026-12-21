@@ -108,9 +108,13 @@ esquema: el bucket vale para cualquier ruta.
 
 ## Probar que funciona
 
+Una Debian 13 no deja instalar con `pip` en el sistema, así que van en un entorno virtual. Desde la raíz del repo:
+
 ```
-python3 -m pip install -r herramientas/requirements-dev.txt
-python3 -m pytest herramientas/tests/test_nube.py -q -p no:cacheprovider
+sudo apt-get install -y python3-venv
+python3 -m venv .venv
+.venv/bin/pip install -r herramientas/requirements-dev.txt
+.venv/bin/python -m pytest herramientas/tests/test_nube.py -q -p no:cacheprovider
 ```
 
 Esa prueba revisa el archivo SQL (cada política precedida de su `drop policy if exists`, RLS en cada tabla). Para

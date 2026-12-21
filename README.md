@@ -56,7 +56,8 @@ desde los `modulo.json` con `python3 herramientas/modulos.py`.
 ## Instalar
 
 **Paso 0: conseguir el repo.** Una Debian 13 recién instalada no trae `git` ni `unzip`. Elige una de las dos formas
-(cambia `<dueño>` por la cuenta que aparece en la dirección de esta página):
+(cambia `<dueño>` por el nombre de usuario que se ve arriba en la página del repo en GitHub, antes de
+`/ayunka-impresion-3d`):
 
 ```
 sudo apt-get install -y git
@@ -93,10 +94,13 @@ página en [`docs/servicios/`](docs/servicios/); Spoolman, Ollama y ntfy traen a
 
 ## Caminos rápidos
 
+- **Primera vez en una Pi:** `bash instalar.sh vigilante avisos asistente tablero` y después abre
+  `http://<nombre o IP de tu Pi>/`. Luego sigue el paso de abajo para decirle dónde está tu impresora.
 - **Solo la calculadora:** desde la carpeta `modulos/` corre `python3 -m http.server` y abre `http://localhost:8000/calculadora/`. No necesita nada más. (Sirve la carpeta `modulos/` entera: la calculadora usa los estilos y el ícono de `_comun/`.)
 - **Studio:** instala `studio` (y `calculadora`, que usa para cotizar); se sirve igual, desde un servidor estático.
-- **Vigilar una impresora Klipper:** instala `vigilante` en una Pi, copia `printers.example.json` a
-  `/etc/ayunka/vigilante/printers.json` con la IP de tu impresora y, si quieres avisos al celular, instala `avisos`.
+- **Vigilar una impresora Klipper:** instala `vigilante` en una Pi. El instalador ya crea
+  `/etc/ayunka/vigilante/printers.json`: pon ahí la IP de tu impresora y arranca el servicio con
+  `sudo systemctl start k2-vigilante`. Si quieres avisos al celular, instala `avisos`.
 
 ## Licencias de terceros
 

@@ -101,7 +101,17 @@ journalctl -u k2-timelapse -f
 
 Al empezar una impresión dice «empieza /srv/portada/timelapse/…» y las fotos aparecen en esa carpeta; al terminar dice
 «video … N fotos». A mano, para ver la configuración que lee: `sudo python3 /opt/ayunka/timelapse/timelapse.py` (se detiene
-con Ctrl+C; sin sudo no puede leer `timelapse.env`, lo avisa y usa los valores por defecto). Pruebas del módulo (desde la raíz del repo): `cd modulos/timelapse && python3 -m pip install -r requirements-dev.txt && python3 -m pytest tests -q`.
+con Ctrl+C; sin sudo no puede leer `timelapse.env`, lo avisa y usa los valores por defecto).
+
+Pruebas del módulo. Una Debian 13 no deja instalar con `pip` en el sistema, así que van en un entorno virtual. Desde la raíz del repo:
+
+```
+sudo apt-get install -y python3-venv
+cd modulos/timelapse
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest tests -q
+```
 
 ## Desinstalar
 

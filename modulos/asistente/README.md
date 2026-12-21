@@ -91,8 +91,17 @@ curl -s http://mi-pi.local:8090/api/hechos
 curl -s http://mi-pi.local:8090/api/tablero
 ```
 
-Abre `http://mi-pi.local:8090/` en el navegador y pregunta algo. Pruebas del módulo (necesita el módulo vigilante al lado):
-`cd modulos/asistente && python3 -m pip install -r requirements-dev.txt && python3 -m pytest tests -q`.
+Abre `http://mi-pi.local:8090/` en el navegador y pregunta algo.
+
+Pruebas del módulo (necesita el módulo vigilante al lado). Una Debian 13 no deja instalar con `pip` en el sistema, así que van en un entorno virtual. Desde la raíz del repo:
+
+```
+sudo apt-get install -y python3-venv
+cd modulos/asistente
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest tests -q
+```
 
 ## Desinstalar
 
@@ -104,7 +113,7 @@ sudo bash modulos/asistente/desinstalar.sh --todo   # borra también /var/lib/k2
 ## Problemas conocidos
 
 - «Falta el módulo vigilante»: instálalo antes (`bash instalar.sh asistente` lo hace solo desde la raíz del repo).
-- La página responde «ollama caído» con los hechos: Ollama no está corriendo o no tiene el modelo `gemma3:1b`.
+- La página dice «Gemma no respondió; mira los hechos de abajo.»: Ollama no está corriendo o no tiene el modelo `gemma3:1b`.
 - Con `gemma3:1b` en una Pi chica las respuestas tardan varios segundos; la página muestra «pensando…».
 - El puerto 8090 queda abierto a tu red local sin contraseña: no lo expongas a internet.
 - Un POST que trae `Origin` de otra página (otro host o puerto) recibe 403: así una web cualquiera no puede cambiar el

@@ -103,4 +103,9 @@ fi
 grep -q "sudo" "$TMP/salida" || falla "7: el mensaje no dice que se corra con sudo"
 grep -qi "faltan variables" "$TMP/salida" && falla "7: dijo «faltan variables» con el archivo sin leer"
 
+# 8. el instalador dice qué reiniciar después de cambiar avisos.env
+RAIZ="$TMP/raiz" bash "$AQUI/../instalar.sh" >"$TMP/salida" 2>&1 || falla "8: el instalador falló"
+grep -q "systemctl restart k2-vigilante" "$TMP/salida" || falla "8: no dice cómo reiniciar el vigilante"
+grep -q "k2-asistente" "$TMP/salida" || falla "8: no nombra el asistente"
+
 if [ "$FALLAS" = 0 ]; then echo "AVISOS_TEST_OK"; else echo "AVISOS_TEST_FALLA ($FALLAS)"; exit 1; fi
