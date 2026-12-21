@@ -10,7 +10,7 @@ flowchart LR
   cam["go2rtc<br/>módulo camara"] -- "foto" --> tl
   tl --> fotos[("fotos por trabajo<br/>/srv/portada/timelapse")]
   tl -- "al terminar: ffmpeg" --> vid["video .mp4"]
-  fotos --> web["http://mi-pi.local/timelapse/"]
+  fotos --> web["http://#lt;nombre o IP de tu Pi#gt;/timelapse/"]
   vid --> web
 ```
 

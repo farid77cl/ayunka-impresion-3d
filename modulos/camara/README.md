@@ -13,7 +13,7 @@ flowchart LR
 ```
 
 go2rtc corre en un contenedor Docker con la red de la Pi y toma la cámara de la K2 desde su propio WebRTC
-(`webrtc_local`, puerto 8000, formato `creality`). Da la foto suelta en `http://mi-pi.local:1984/api/frame.jpeg?src=k2`,
+(`webrtc_local`, puerto 8000, formato `creality`). Da la foto suelta en `http://<nombre o IP de tu Pi>:1984/api/frame.jpeg?src=k2`,
 que el tablero muestra por `/camara/` y que el módulo [timelapse](../timelapse/README.md) pide una vez por capa. Además
 instala un **vigía** (`vigia_camara.sh`, lo corre `vigia-camara.timer` cada 2 minutos): go2rtc puede quedar conectado a la
 impresora sin recibir imágenes, y entonces pide una foto; si falla dos veces con la impresora encendida, reinicia el
@@ -121,7 +121,7 @@ streams:
 curl -s -o /tmp/foto.jpg -w "%{size_download}\n" "http://localhost:1984/api/frame.jpeg?src=k2"
 ```
 
-Debe imprimir un número mayor que 5000 (los bytes de la foto). También puedes abrir `http://mi-pi.local:1984/` y ver el
+Debe imprimir un número mayor que 5000 (los bytes de la foto). También puedes abrir `http://<nombre o IP de tu Pi>:1984/` y ver el
 stream. Para el vigía: `sudo systemctl start vigia-camara.service; journalctl -u vigia-camara -n 5`. Pruebas del módulo
 (desde la raíz del repo): `bash modulos/camara/tests/camara.test.sh`.
 

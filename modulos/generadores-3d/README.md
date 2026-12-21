@@ -57,7 +57,7 @@ tú mismo y abre la dirección en el navegador (no sirve el doble clic):
 
 ```
 cd /srv/portada && python3 -m http.server 8000
-# abre http://mi-pi.local:8000/generadores-3d/
+# abre http://<nombre o IP de tu Pi>:8000/generadores-3d/
 ```
 
 Para usarla sin instalar, desde `modulos/`: `python3 -m http.server` y abrir `http://localhost:8000/generadores-3d/`.

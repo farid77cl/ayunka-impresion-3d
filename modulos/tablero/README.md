@@ -139,6 +139,6 @@ No toca los trozos ni los archivos de otros módulos (Studio, los timelapses).
 - La página dice «No pude leer el tablero»: el módulo `asistente` está instalado pero no responde; revisa `systemctl status k2-asistente`. Si dice «instala el módulo asistente», es que `/api/tablero` no existe.
 - `/api/k2/` da 404: `K2_MOONRAKER` está vacío. Da 502: esa dirección no responde desde la Pi.
 - Un POST a `/api/k2/` da 403 si lo mandas desde otro sitio o sin cabecera `Origin`; es a propósito.
-- Si abres la portada con un nombre distinto al que usaste al mandar el POST (por ejemplo IP en vez de `mi-pi.local`),
+- Si abres la portada con un nombre distinto al que usaste al mandar el POST (por ejemplo IP en vez de `<nombre o IP de tu Pi>`),
   el botón da 403: usa siempre la misma dirección.
 - La guarda de los POST compara `Origin` con `Host`; un ataque de DNS rebinding (una página que hace que su nombre apunte a tu Pi) la pasa, y detrás está el G-code de la impresora. Moonraker en la misma red tiene la misma exposición. Úsalo solo en una red de confianza.

@@ -61,7 +61,7 @@ un servidor de archivos). Copia `studio/`, `calculadora/` y `_comun/` como carpe
 Para usarlo sin instalar, desde `modulos/`: `python3 -m http.server` y abrir `http://localhost:8000/studio/`.
 Instalado, el módulo [tablero](../tablero/README.md) lo sirve en `/studio/`: el instalador de Studio deja `nginx/studio.conf`
 en `/etc/ayunka/tablero.d/` (o lo recoge el tablero al instalarse) y recarga la portada. Sin el tablero: `cd /srv/portada &&
-python3 -m http.server 8000` y abrir `http://mi-pi.local:8000/studio/`.
+python3 -m http.server 8000` y abrir `http://<nombre o IP de tu Pi>:8000/studio/`.
 
 <!-- instalacion:inicio -->
 **A mano, paso a paso** (es lo que hace `bash instalar.sh studio`, sobre una Debian 13 recién instalada):

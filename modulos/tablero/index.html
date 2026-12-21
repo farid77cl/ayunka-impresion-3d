@@ -350,7 +350,7 @@ const HOST=location.hostname||'mi-pi.local';
 const SPOOLMAN=`http://${HOST}:7912`, GEMMA=`http://${HOST}:8090`;
 const TEMAS=['auto','light','dark'], TEMA_TXT={auto:'tema del sistema',light:'claro',dark:'oscuro'}, TEMA_ICO={auto:'◐',light:'☀',dark:'☾'};
 
-let CAMARA_OK=null, TIENDAS_OK=null, STUDIO_OK=null, TIMELAPSE_OK=null, SPOOLMAN_FALTA=false, SIN_ASISTENTE=false;
+let CAMARA_OK=null, TIENDAS_OK=null, STUDIO_OK=null, TIMELAPSE_OK=null, SIN_ASISTENTE=false;
 let datos=null, recibido=0, fallando=false, ordenPrevio=null, firmaPrevia='', necesidadPrevia=null, cargando=false;
 let tema=localStorage.getItem('tablero-tema'); if(!TEMAS.includes(tema))tema='auto';
 /* Fotos de la cámara: se bajan como blob y el <img> cambia solo cuando la nueva llegó (sin parpadeo al repintar) */
@@ -615,8 +615,7 @@ function bobina(r,g,usando){
   return `<div class="spool"><span class="slot">${esc(r.slot)}</span><span class="sname">${esc([r.marca,r.nombre].filter(Boolean).join(' '))}${herr}</span><span class="grams ${sinRelevo?'bad':''}">${gr!=null?Math.round(gr)+' g':'¿? g'}</span><span class="sbar"><i style="--c:${esc(r.color||'transparent')};width:${p.toFixed(1)}%"></i></span>${nota}</div>`;
 }
 function filamento(ps){
-  if(!datos.bobinas_ok&&SPOOLMAN_FALTA)return `<div class="box">${svg('idle')}<p>Spoolman no está configurado, así que no hay filamento cargado que mostrar. Es opcional.</p></div>`;
-  if(!datos.bobinas_ok)return `<div class="box bad">${svg('warn')}<p><b>Spoolman no responde.</b> No se puede mostrar el filamento cargado; las impresoras siguen al día. <a href="${SPOOLMAN}">Abrir Spoolman</a></p></div>`;
+  if(!datos.bobinas_ok)return `<div class="box bad">${svg('warn')}<p><b>Spoolman no responde.</b> No se puede mostrar el filamento cargado; las impresoras siguen al día. <a href="${SPOOLMAN}">Abrir Spoolman</a><br><small>Spoolman es opcional: si no lo usas, puedes ignorar este aviso.</small></p></div>`;
   const con=ps.filter(p=>p.ranuras&&p.ranuras.length);
   if(!con.length)return `<div class="box">${svg('idle')}<p>Ninguna impresora tiene bobinas asignadas. Asígnalas en <a href="${GEMMA}">Bobina en cada herramienta</a>.</p></div>`;
   return con.map(p=>{
@@ -869,14 +868,13 @@ function pildora(){
   if(s>=60&&fallando&&!document.querySelector('.stale'))pintar();
 }
 /* Lo que depende de otro módulo solo se muestra si responde: la cámara (go2rtc), las tiendas (stock.json), Studio y los timelapses.
-   De Spoolman solo interesa si su ruta existe: 404 es que nunca se configuró y no merece una alerta. */
-async function sondear(ruta,metodo){try{return await fetch(ruta,{cache:'no-store',method:metodo});}catch(e){return {ok:false};}}
+   Solo un 404 dice que no existe; si la red falla (el teléfono al despertar) se conserva lo último que se supo. */
+async function sondear(ruta,metodo,antes){try{return (await fetch(ruta,{cache:'no-store',method:metodo})).status!==404;}catch(e){return antes;}}
 async function sondas(){
-  const [c,t,st,tl,sp]=await Promise.all([sondear('/camara/streams','GET'),sondear('/tiendas/stock.json','HEAD'),
-    sondear('/studio/','HEAD'),sondear('/timelapse/','HEAD'),sondear('/api/spoolman/info','HEAD')]);
-  const falta=sp.status===404;
-  if(c.ok!==CAMARA_OK||t.ok!==TIENDAS_OK||st.ok!==STUDIO_OK||tl.ok!==TIMELAPSE_OK||falta!==SPOOLMAN_FALTA){
-    CAMARA_OK=c.ok;TIENDAS_OK=t.ok;STUDIO_OK=st.ok;TIMELAPSE_OK=tl.ok;SPOOLMAN_FALTA=falta;if(datos||SIN_ASISTENTE)pintar();}
+  const [c,t,st,tl]=await Promise.all([sondear('/camara/streams','GET',CAMARA_OK),sondear('/tiendas/stock.json','HEAD',TIENDAS_OK),
+    sondear('/studio/','HEAD',STUDIO_OK),sondear('/timelapse/','HEAD',TIMELAPSE_OK)]);
+  if(c!==CAMARA_OK||t!==TIENDAS_OK||st!==STUDIO_OK||tl!==TIMELAPSE_OK){
+    CAMARA_OK=c;TIENDAS_OK=t;STUDIO_OK=st;TIMELAPSE_OK=tl;if(datos||SIN_ASISTENTE)pintar();}
 }
 async function refrescar(){
   if(cargando)return;cargando=true;

@@ -17,7 +17,7 @@ async function cargar() {
 }
 
 // Abre la página con las rutas de cada módulo respondiendo con esos códigos; devuelve lo que se ve.
-async function mirar({ camara, tiendas, asistente = 200, studio = 200, timelapse = 200, spoolman = 200, datos = FIJO }) {
+async function mirar({ camara, tiendas, asistente = 200, studio = 200, timelapse = 200, spoolman = 200, datos = FIJO, caeLaRed = false }) {
   const servidor = comun.servir(MODULO);
   await new Promise((ok) => servidor.listen(0, '127.0.0.1', ok));
   const navegador = await pw.chromium.launch();
@@ -36,6 +36,11 @@ async function mirar({ camara, tiendas, asistente = 200, studio = 200, timelapse
     await pagina.goto(`http://127.0.0.1:${servidor.address().port}/index.html`, { waitUntil: 'load' });
     await pagina.waitForSelector('#sec-hub', { timeout: 10000 });
     await pagina.waitForTimeout(600); // deja que terminen las sondas y el repintado
+    if (caeLaRed) {
+      for (const ruta of ['**/camara/**', '**/tiendas/stock.json', '**/studio/', '**/timelapse/']) await pagina.route(ruta, (r) => r.abort());
+      await pagina.evaluate(() => sondas());
+      await pagina.evaluate(() => pintar());
+    }
     return {
       camaras: await pagina.locator('.cam').count(),
       tiendas: await pagina.locator('a[href="/tiendas/"]').count(),
@@ -124,14 +129,27 @@ test('el acceso Fluidd usa la dirección de la primera impresora y sin impresora
   assert.deepStrictEqual((await mirar({ camara: 200, tiendas: 200, asistente: 404 })).fluidd, []);
 });
 
-test('Spoolman sin configurar (404) avisa en tono neutro; configurado y caído, en rojo', async (t) => {
+test('Spoolman de fábrica (sin ruta /api/spoolman/) y caído sale en rojo, y dice que es opcional', async (t) => {
   await cargar();
   if (saltar) return t.skip(saltar);
-  const datos = { ...FIJO, bobinas_ok: false };
-  const sin = await mirar({ camara: 200, tiendas: 200, spoolman: 404, datos });
-  assert.strictEqual(sin.alertaSpoolman, 0);
-  assert.match(sin.texto, /Spoolman no está configurado/);
-  const caido = await mirar({ camara: 200, tiendas: 200, spoolman: 502, datos });
-  assert.strictEqual(caido.alertaSpoolman, 1);
-  assert.match(caido.texto, /Spoolman no responde/);
+  const v = await mirar({ camara: 200, tiendas: 200, spoolman: 404, datos: { ...FIJO, bobinas_ok: false } });
+  assert.strictEqual(v.alertaSpoolman, 1);
+  assert.match(v.texto, /Spoolman no responde/);
+  assert.match(v.texto, /Spoolman es opcional: si no lo usas, puedes ignorar este aviso/);
+});
+
+test('si la red falla después de un 200, lo que ya se mostraba sigue visible', async (t) => {
+  await cargar();
+  if (saltar) return t.skip(saltar);
+  const v = await mirar({ camara: 200, tiendas: 200, caeLaRed: true });
+  assert.deepStrictEqual([v.studio, v.galeria, v.camaras], [1, 1, 1]);
+  assert.ok(v.tiendas >= 1);
+});
+
+test('un error que no es 404 no esconde el módulo', async (t) => {
+  await cargar();
+  if (saltar) return t.skip(saltar);
+  const v = await mirar({ camara: 502, tiendas: 502, studio: 502, timelapse: 502 });
+  assert.deepStrictEqual([v.studio, v.galeria, v.camaras], [1, 1, 1]);
+  assert.ok(v.tiendas >= 1);
 });

@@ -87,11 +87,11 @@ existe, la de una instalación anterior en `/etc/k2-asistente/printers.json`). L
 
 ```
 sudo systemctl status k2-asistente
-curl -s http://mi-pi.local:8090/api/hechos
-curl -s http://mi-pi.local:8090/api/tablero
+curl -s 'http://<nombre o IP de tu Pi>:8090/api/hechos'
+curl -s 'http://<nombre o IP de tu Pi>:8090/api/tablero'
 ```
 
-Abre `http://mi-pi.local:8090/` en el navegador y pregunta algo.
+Abre `http://<nombre o IP de tu Pi>:8090/` en el navegador y pregunta algo.
 
 Pruebas del módulo (necesita el módulo vigilante al lado). Una Debian 13 no deja instalar con `pip` en el sistema, así que van en un entorno virtual. Desde la raíz del repo:
 

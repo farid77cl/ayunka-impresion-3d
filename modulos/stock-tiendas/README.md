@@ -10,7 +10,7 @@ flowchart LR
   v["vigilar.json<br/>lo que quieres seguir"] --> st
   st -- "vuelve el stock o baja el precio" --> ntfy["ntfy"] --> cel["Celular"]
   st --> est[("/var/lib/stock-tiendas<br/>stock.json e historial CSV")]
-  est -- "solo stock.json y vigilar.json" --> web["http://mi-pi.local/tiendas/<br/>módulo tablero"]
+  est -- "solo stock.json y vigilar.json" --> web["http://#lt;nombre o IP de tu Pi#gt;/tiendas/<br/>módulo tablero"]
 ```
 
 Todos los días a las 09:00 (`Persistent=true`: si la Pi estaba apagada, corre al encender) el servicio `stock-tiendas` lee
@@ -129,7 +129,7 @@ probar una sola tienda, sin avisar y sin tocar el estado real:
 python3 /opt/ayunka/stock-tiendas/stock_tiendas.py --solo CICLA --salida /tmp/prueba-stock
 ```
 
-Con el tablero instalado, mira `http://mi-pi.local/tiendas/`.
+Con el tablero instalado, mira `http://<nombre o IP de tu Pi>/tiendas/`.
 
 Pruebas del módulo (sin red). Una Debian 13 no deja instalar con `pip` en el sistema, así que van en un entorno virtual. Desde la raíz del repo:
 

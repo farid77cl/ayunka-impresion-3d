@@ -95,7 +95,8 @@ página en [`docs/servicios/`](docs/servicios/); Spoolman, Ollama y ntfy traen a
 ## Caminos rápidos
 
 - **Primera vez en una Pi:** `bash instalar.sh vigilante avisos asistente tablero` y después abre
-  `http://<nombre o IP de tu Pi>/`. Luego sigue el paso de abajo para decirle dónde está tu impresora.
+  `http://<nombre o IP de tu Pi>/`. Para decirle dónde está tu impresora, sigue el camino «Vigilar una impresora
+  Klipper», más abajo.
 - **Solo la calculadora:** desde la carpeta `modulos/` corre `python3 -m http.server` y abre `http://localhost:8000/calculadora/`. No necesita nada más. (Sirve la carpeta `modulos/` entera: la calculadora usa los estilos y el ícono de `_comun/`.)
 - **Studio:** instala `studio` (y `calculadora`, que usa para cotizar); se sirve igual, desde un servidor estático.
 - **Vigilar una impresora Klipper:** instala `vigilante` en una Pi. El instalador ya crea
