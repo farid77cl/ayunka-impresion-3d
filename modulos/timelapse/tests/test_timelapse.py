@@ -93,6 +93,13 @@ def test_env_sin_permiso_avisa_y_no_calla(tmp_path, capsys):
     assert str(tmp_path) in err and "sudo" in err
 
 
+def test_env_sin_permiso_pero_ya_en_el_entorno_no_avisa(tmp_path, capsys):
+    """Como servicio, systemd ya cargó el archivo (EnvironmentFile): no leerlo de nuevo no es un problema."""
+    cfg = timelapse.leer_config(str(tmp_path), {"MOONRAKER": "http://192.0.2.99:7125"})
+    assert cfg["MOONRAKER"] == "http://192.0.2.99:7125"
+    assert capsys.readouterr().err == ""
+
+
 def test_env_que_no_existe_no_avisa(tmp_path, capsys):
     timelapse.leer_config(str(tmp_path / "no-existe.env"), {})
     assert capsys.readouterr().err == ""
