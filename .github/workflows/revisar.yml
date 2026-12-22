@@ -53,8 +53,20 @@ jobs:
         run: bash modulos/camara/tests/camara.test.sh
       - name: Timelapse (pruebas de Python)
         run: (cd modulos/timelapse && python3 -m pytest tests -q -p no:cacheprovider)
-      - name: Tablero (página con Playwright si carga, nginx y instaladores)
-        run: node --test 'modulos/tablero/tests/*.test.js'
+      # Sin Playwright las pruebas de la página se saltan (SKIP) y el CI queda verde sin probarla: se instala antes.
+      # Va global porque las pruebas lo buscan con `npm root -g` (herramientas/navegador_comun.mjs).
+      - name: Instalar Playwright y Chromium
+        run: |
+          npm install -g playwright@1
+          playwright install --with-deps chromium
+      - name: Tablero (página con Playwright, nginx y instaladores)
+        run: |
+          set -o pipefail
+          node --test 'modulos/tablero/tests/*.test.js' 2>&1 | tee "$RUNNER_TEMP/tablero.tap"
+          if grep -q '# SKIP no se pudo cargar Playwright' "$RUNNER_TEMP/tablero.tap"; then
+            echo "Las pruebas de la página se saltaron: Playwright no cargó." >&2
+            exit 1
+          fi
       - name: Historial (envío con un Moonraker y un webhook falsos)
         run: bash modulos/historial/tests/historial.test.sh
       - name: Stock de tiendas (pruebas de Python, sin red)
