@@ -148,38 +148,50 @@ tiendas. Si el color es solo una palabra de acabado, como «Rainbow», se vigila
 crearon (llevan `"origen": "pagina"`); tus reglas escritas a mano se quedan como están, aunque aprietes botones. El máximo
 es 50 reglas en total, a mano o de la página.
 
-**Cómo comprobar que el servicio corre.** En la Pi (por SSH o con pantalla y teclado), escribe:
+**Cómo comprobar que el servicio corre.** Un servicio es un programa que la Pi mantiene encendido sola; aquí, el que recibe
+los toques de los botones. En la Pi (por SSH, que es entrar a la Pi desde otro equipo escribiendo comandos, o con pantalla
+y teclado), escribe:
 
 ```
 sudo systemctl status stock-tiendas-vigilar
 ```
 
-*Si funciona*, en la tercera línea dice `Active: active (running)` en verde. Para salir de esa pantalla, aprieta la tecla `q`.
+(`systemctl` es la herramienta que prende, apaga y mira los servicios.) *Si funciona*, entre las primeras líneas aparece
+`active (running)`. Para salir de esa pantalla, aprieta la tecla `q`.
 
 #### Si algo falla
 
-- **No aparecen los botones y la página dice «Para vigilar desde aquí, instala stock-tiendas en esta Pi».** El servicio de
-  los botones no está instalado o no responde. En la Pi, desde la carpeta del repo, escribe `sudo bash instalar.sh stock-tiendas`
-  (se puede repetir sin riesgo, no pisa tu `vigilar.json`) y recarga la página.
-- **No aparecen los botones y no hay mensaje.** Prueba primero que el servicio corra con el comando de arriba. Si dice
-  `inactive` o `failed`, mira el motivo con `journalctl -u stock-tiendas-vigilar -n 20` y arráncalo con
-  `sudo systemctl restart stock-tiendas-vigilar`.
+Primero mira qué dice la página, arriba de la lista o junto al botón, y busca ese texto aquí.
+
+- **Arriba dice «Para vigilar desde aquí, instala stock-tiendas en esta Pi» y no hay botones.** La página no encontró el
+  servicio de los botones: stock-tiendas no está instalado en esta Pi, o la portada no tiene su ruta. En la Pi, entra a la
+  carpeta donde bajaste el repo (por ejemplo `cd ~/ayunka-impresion-3d`), escribe `sudo bash instalar.sh stock-tiendas`
+  (se puede repetir sin riesgo, no pisa tu `vigilar.json`) y recarga la página con la tecla F5. Debes ver los botones.
+- **Arriba dice «El servicio de vigilar no responde bien (error 502)…» y no hay botones.** El servicio se apagó o no
+  arrancó. Mira el estado con `sudo systemctl status stock-tiendas-vigilar`. Si no dice `active (running)`, escribe
+  `sudo systemctl restart stock-tiendas-vigilar`, espera unos segundos, vuelve a mirar el estado y recarga con F5. Si sigue
+  igual, mira los últimos mensajes con `journalctl -u stock-tiendas-vigilar -n 20` (`journalctl` muestra lo que escribió
+  un servicio), copia esas líneas y repórtalas en un issue del repo; o reinstala con `sudo bash instalar.sh stock-tiendas`.
 - **Un filamento dice «Esta tienda no dice la marca o el color: no se puede vigilar».** La tienda publicó ese producto sin
   marca o sin color, y sin eso no se puede comparar. Vigila otro de la lista o, si lo quieres, escribe la regla a mano en
   `vigilar.json` (mira «Configurar»).
 - **Un filamento dice «Esta tienda no dice el material: no se puede vigilar».** Lo mismo, pero falta el material (PLA,
   PETG…). Se arregla igual: otro filamento, o una regla a mano.
+- **Al tocar un botón sale «No pude hablar con la Pi. Revisa que estés en la misma red y vuelve a intentar.»** El celular o
+  el computador perdió la conexión con la Pi (otra red Wi-Fi, la Pi apagada o Tailscale desconectado). Conéctate a la red
+  de tu casa o a Tailscale y vuelve a tocar.
+- **Al tocar un botón sale «No pude guardar el cambio (error …)».** El servicio contestó con un problema. Revisa que esté
+  activo con `sudo systemctl status stock-tiendas-vigilar` y sigue los pasos del error 502 de arriba.
 - **Al tocar el botón sale «Este pedido viene de otra página y no se acepta» (es el error 403).** El servicio solo acepta
-  pedidos de la página de tu propia Pi, y esta se abrió desde otro sitio. Cierra esa pestaña, escribe tú mismo `http://<nombre o IP de tu Pi>/tiendas/` en la barra de arriba y vuelve a tocar.
+  pedidos de la página de tu propia Pi, y esta se abrió desde otro sitio. Cierra esa pestaña, escribe tú mismo
+  `http://<nombre o IP de tu Pi>/tiendas/` en la barra de arriba y vuelve a tocar.
 - **Sale «Ya hay 50 reglas, que es el máximo».** Quita alguna que ya no uses: con **🔕 Dejar de vigilar** si es de la
   página, o borrando su línea en `vigilar.json` si la escribiste a mano. Después vuelve a tocar el botón.
-- **Sale que el archivo `/etc/ayunka/stock-tiendas/vigilar.json` no es un JSON válido** (o «debería ser un objeto» o
-  «debería ser una lista»). Alguien editó el archivo a mano y quedó con un error, y por seguridad el servicio **no lo
-  pisa**. Ábrelo con `sudo nano /etc/ayunka/stock-tiendas/vigilar.json`, busca la coma, llave o corchete que falta o sobra
-  (el mensaje de la página dice qué archivo es), guarda con `Ctrl+O`, `Enter` y sal con `Ctrl+X`. Luego vuelve a tocar el botón.
-- **Sale «No pude guardar el cambio» o «El servicio de vigilar no responde bien»: se apagó el servicio.** Mira el estado con
-  `sudo systemctl status stock-tiendas-vigilar`. Si no dice `active (running)`, escribe
-  `sudo systemctl restart stock-tiendas-vigilar`, espera unos segundos, vuelve a mirar el estado y recarga la página.
+- **Arriba dice que el archivo `/etc/ayunka/stock-tiendas/vigilar.json` no es un JSON válido** (o «debería ser un objeto»
+  o «debería ser una lista»; JSON es el formato de texto con llaves y comas en que está escrita tu lista). Alguien editó el
+  archivo a mano y quedó con un error; por seguridad el servicio **no lo pisa**, y mientras esté roto no hay botones.
+  Ábrelo con `sudo nano /etc/ayunka/stock-tiendas/vigilar.json`, busca la coma, llave o corchete que falta o sobra, guarda
+  con `Ctrl+O`, `Enter` y sal con `Ctrl+X`. Luego recarga la página con F5: deben volver los botones.
 - **Toqué el botón pero no me llegó ningún aviso.** Es lo normal hasta las 09:00, y ese día solo avisa si el filamento volvió
   a tener stock o bajó de precio. Si sigue sin llegar, revisa que tengas el módulo [avisos](../avisos/README.md) (mira
   «Problemas conocidos»: «sin NTFY_TOPICO»).
