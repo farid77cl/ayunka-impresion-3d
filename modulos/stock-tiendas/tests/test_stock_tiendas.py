@@ -345,3 +345,30 @@ def test_desinstalar_quita_los_dos_archivos_que_el_servicio_copia_a_la_portada(t
     assert not (tiendas / "stock.json").exists()
     assert not (tiendas / "vigilar.json").exists()
     assert (tiendas / "index.html").exists()   # la página es del tablero, no de este módulo
+
+
+# ---- vigilar por color de la página -------------------------------------------------------------
+
+CASOS = json.loads((AQUI / "casos_color.json").read_text(encoding="utf-8"))
+
+
+def test_color_vigilable_iguala_los_casos_compartidos():
+    for a, b in CASOS["iguales"]:
+        assert st.color_vigilable(a) == st.color_vigilable(b), (a, b)
+    for a, b in CASOS["distintos"]:
+        assert st.color_vigilable(a) != st.color_vigilable(b), (a, b)
+
+
+def test_regla_de_pagina_calza_en_cualquier_tienda_y_acabado():
+    r = st.regla_de_pagina("eSUN", "PLA+", "Black")
+    assert r == {"nombre": "eSUN PLA+ Black", "marca": ["eSUN"], "tipo": ["PLA+"],
+                 "color_vigilable": "negro", "origen": "pagina"}
+    fila = {"tienda": "Otra", "marca": "eSUN", "tipo": "PLA+", "color": "Negro Mate", "producto": "eSUN PLA+ 1kg"}
+    assert st.calza(fila, r)
+    assert not st.calza(dict(fila, color="Gris Oscuro", producto="eSUN PLA+ negro y gris"), r)
+    assert not st.calza(dict(fila, tipo="PETG"), r)
+
+
+def test_reglas_a_mano_calzan_como_antes():
+    r = {"nombre": "x", "color": ["rosad"], "tipo": ["PLA"]}
+    assert st.calza({"color": "", "producto": "PLA Rosado 1kg", "tipo": "PLA", "tienda": "T", "marca": "M"}, r)

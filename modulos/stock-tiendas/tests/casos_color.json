@@ -1,0 +1,17 @@
+{
+  "iguales": [
+    ["Black", "Negro"],
+    ["Negro Mate", "Negro"],
+    ["Negro Silk", "negro"],
+    ["Verde Menta", "Menta Verde"],
+    ["Mint", "mint"],
+    ["Lila Pastel", "Pastel Lila"],
+    ["Matte Black", "Negro"],
+    ["Blanco Brillante", "White"]
+  ],
+  "distintos": [
+    ["Negro", "Gris Oscuro"],
+    ["Negro", "Blanco"],
+    ["Rosado", "Rosado Pastel"]
+  ]
+}
