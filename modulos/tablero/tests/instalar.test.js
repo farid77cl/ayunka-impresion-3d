@@ -42,7 +42,7 @@ test('instala la página, la base y los dos trozos generados, y levanta la porta
     conEnv(e, VALORES);
     const r = e.correr('instalar.sh');
     assert.strictEqual(r.status, 0, r.stderr);
-    for (const f of ['index.html', 'favicon.svg', 'fuentes/outfit.woff2', 'fuentes/OFL.txt', 'tiendas/index.html']) {
+    for (const f of ['index.html', 'favicon.svg', 'fuentes/outfit.woff2', 'fuentes/OFL.txt', 'tiendas/index.html', 'tiendas/vigilar.js']) {
       assert.ok(fs.existsSync(path.join(e.raiz, 'srv/portada', f)), `falta ${f}`);
     }
     assert.match(leer(e, 'opt/ayunka/tablero/nginx/default.conf'), /include \/etc\/nginx\/ayunka\.d\/\*\.conf;/);
