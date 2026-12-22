@@ -1,5 +1,6 @@
 """La página «Otro rollo»: lista del estante, búsqueda en el catálogo y alta de un rollo nuevo en la ranura."""
 import json
+import threading
 import unittest
 import urllib.error
 import urllib.parse
@@ -37,6 +38,10 @@ class SpoolmanFalso:
         self.externos = [EXTERNO]
         self.externo = "busqueda"  # "busqueda" (/search), "archivo" (Spoolman viejo) o "caido" (todo 404)
         self.escritos = []
+        self.pedidas = []       # rutas de los GET
+        self.fallos = {}        # (método, ruta) -> código con que Spoolman rechaza
+        self.al_crear = None    # algo que pasa en el taller mientras se crea la bobina
+        self.cita = None        # barrera: hace coincidir dos pedidos simultáneos
 
     def responder(self, ruta, q):
         if ruta == "/api/v1/spool":
@@ -67,11 +72,19 @@ class SpoolmanFalso:
 
             def do_GET(self):
                 partes = urllib.parse.urlsplit(self.path)
+                falso.pedidas.append(partes.path)
+                if falso.cita and "external_id" in partes.query:
+                    try:
+                        falso.cita.wait()
+                    except threading.BrokenBarrierError:
+                        pass  # el otro pedido no llegó hasta aquí: está esperando su turno
                 datos = falso.responder(partes.path, dict(urllib.parse.parse_qsl(partes.query)))
                 self._json({}, 404) if datos is None else self._json(datos)
 
             def do_POST(self):
                 datos = self._cuerpo()
+                if ("POST", self.path) in falso.fallos:
+                    return self._json({"message": "x"}, falso.fallos["POST", self.path])
                 falso.escritos.append(("POST", self.path, datos))
                 if self.path == "/api/v1/vendor":
                     nuevo = {"id": 50, **datos}
@@ -82,12 +95,16 @@ class SpoolmanFalso:
                     falso.filamentos.append(nuevo)
                 else:
                     fil = next(f for f in falso.filamentos if f["id"] == datos["filament_id"])
-                    nuevo = bobina(70, datos.get("location"), fil)
+                    nuevo = bobina(70 + sum(b["id"] >= 70 for b in falso.bobinas), datos.get("location"), fil)
                     falso.bobinas.append(nuevo)
+                    if falso.al_crear:
+                        falso.al_crear()
                 self._json(nuevo)
 
             def do_PATCH(self):
                 datos = self._cuerpo()
+                if ("PATCH", self.path) in falso.fallos:
+                    return self._json({}, falso.fallos["PATCH", self.path])
                 falso.escritos.append(("PATCH", self.path, datos))
                 next(b for b in falso.bobinas if self.path.endswith(f"/{b['id']}")).update(datos)
                 self._json({})
@@ -103,8 +120,12 @@ class Base(unittest.TestCase):
         self.sm, sm_url = servir(self.falso.handler())
         cfg = {"spoolman_url": sm_url + "/api/v1", "http_timeout": 3, "printers": [{"name": "K2"}]}
         app = asistente.crear_servidor(("127.0.0.1", 0), lambda: "", None, rollo=asistente.elegir_rollo(lambda: cfg),
-                                       rollos=asistente.Rollos(lambda: cfg))
+                                       rollos=self.rollos(cfg))
         self.srv, self.url = servir(app)
+
+    def rollos(self, cfg):
+        self.alta = asistente.Rollos(lambda: cfg)
+        return self.alta
 
     def tearDown(self):
         for s in (self.srv, self.sm):
@@ -168,6 +189,17 @@ class TestCatalogo(Base):
         self.falso.externos = [EXTERNO, dict(EXTERNO, id="otro", name="Azul")]
         self.assertEqual([f["id"] for f in self.buscar()["externos"]], [EXTERNO["id"]])
 
+    def test_el_catalogo_entero_se_baja_una_vez_cada_diez_minutos(self):
+        self.falso.externo = "archivo"
+        bajadas = lambda: self.falso.pedidas.count("/api/v1/external/filament")
+        self.buscar()
+        self.buscar()
+        self.assertEqual(bajadas(), 1)
+        cuando, lista = self.alta._archivo
+        self.alta._archivo = (cuando - 601, lista)
+        self.buscar()
+        self.assertEqual(bajadas(), 2)
+
     def test_sin_catalogo_externo_devuelve_los_mios_y_lo_dice(self):
         self.falso.externo = "caido"
         d = self.buscar()
@@ -230,6 +262,50 @@ class TestNuevo(Base):
                       {"filamento_id": 3, "impresora": "Otra"}):
             self.assertEqual(self.nuevo(**datos)[0], 400, datos)
         self.assertEqual(self.falso.escritos, [])
+
+    def en_1a(self):
+        return [b["id"] for b in self.falso.bobinas if b["location"] == "K2 / 1A"]
+
+    def test_si_la_ranura_cambia_mientras_se_crea_no_quedan_dos(self):
+        def boton_de_ntfy():
+            sitio = {10: "Estante", 12: "K2 / 1A"}
+            for b in self.falso.bobinas:
+                b["location"] = sitio.get(b["id"], b["location"])
+        self.falso.al_crear = boton_de_ntfy
+        self.assertEqual(self.nuevo(filamento_id=3)[0], 200)
+        self.assertEqual(self.en_1a(), [70])
+
+    def test_dos_pedidos_a_la_vez_no_duplican_nada(self):
+        self.falso.cita = threading.Barrier(2, timeout=0.5)
+        respuestas = []
+        hilos = [threading.Thread(target=lambda: respuestas.append(self.nuevo(**self.elegido()))) for _ in range(2)]
+        for h in hilos:
+            h.start()
+        for h in hilos:
+            h.join()
+        self.assertEqual([c for c, _ in respuestas], [200, 200], respuestas)
+        self.assertEqual([r for m, r in self.rutas() if m == "POST"],
+                         ["/api/v1/vendor", "/api/v1/filament", "/api/v1/spool"])
+        self.assertEqual(self.en_1a(), [70])
+
+    def test_otro_rollo_del_mismo_filamento_mas_tarde_si_se_registra(self):
+        self.assertEqual(self.nuevo(filamento_id=3)[0], 200)
+        clave, spool, cuando = self.alta._ultima["K2", "1A"]
+        self.alta._ultima["K2", "1A"] = (clave, spool, cuando - 121)
+        self.assertEqual(self.nuevo(filamento_id=3)[0], 200)
+        self.assertEqual(self.en_1a(), [71])
+
+    def test_si_no_puede_ponerla_en_la_ranura_lo_dice(self):
+        self.falso.fallos["PATCH", "/api/v1/spool/10"] = 500
+        codigo, d = self.nuevo(filamento_id=3)
+        self.assertEqual(codigo, 502)
+        self.assertIn("La bobina 70 quedó registrada", d["mensaje"])
+
+    def test_datos_rechazados_por_spoolman_no_se_dicen_como_caida(self):
+        self.falso.fallos["POST", "/api/v1/filament"] = 422
+        codigo, d = self.nuevo(**self.elegido())
+        self.assertEqual(codigo, 400)
+        self.assertIn("rechazó los datos", d["mensaje"])
 
     def test_origen_ajeno_es_403(self):
         codigo, _ = self.pedir("/api/rollo/nuevo", datos={"impresora": "K2", "slot": "1A", "filamento_id": 3},

@@ -8,7 +8,9 @@ import logging
 import os
 import re
 import sys
+import threading
 import time
+import urllib.error
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -21,6 +23,8 @@ PAGINA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pagina.html")
 PAGINA_ROLLO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rollo.html")
 MAX_PREGUNTA = 500
 MAX_RESULTADOS = 20
+CATALOGO_VIVE = 600     # s que se guarda en memoria el catálogo externo entero
+MISMO_PEDIDO = 120      # s en que un alta idéntica es el mismo toque repetido, no otra bobina
 
 
 class Servidor(ThreadingHTTPServer):
@@ -142,7 +146,11 @@ class Manejador(BaseHTTPRequestHandler):
             codigo, cuerpo = funcion(*args)
         except Exception as e:
             log.error("Spoolman falló: %s", e)
-            codigo, cuerpo = 502, {"ok": False, "mensaje": "Spoolman no respondió"}
+            causa = getattr(e.__cause__, "code", None) if isinstance(e.__cause__, urllib.error.HTTPError) else None
+            if causa in (400, 422):
+                codigo, cuerpo = 400, {"ok": False, "mensaje": f"Spoolman rechazó los datos (error {causa})"}
+            else:
+                codigo, cuerpo = 502, {"ok": False, "mensaje": "Spoolman no respondió"}
         self._responder(codigo, cuerpo)
 
     def _herramientas(self):
@@ -213,6 +221,16 @@ class Rollos:
 
     def __init__(self, cfg_fn):
         self.cfg_fn = cfg_fn
+        self._turno = threading.Lock()          # las altas, de a una
+        self._turno_archivo = threading.Lock()  # el catálogo entero se baja una sola vez
+        self._archivo = None                    # (cuándo, catálogo externo entero)
+        self._ultima = {}                       # (impresora, slot) -> (pedido, bobina, cuándo)
+
+    def _catalogo_entero(self):
+        with self._turno_archivo:
+            if not self._archivo or time.monotonic() - self._archivo[0] > CATALOGO_VIVE:
+                self._archivo = (time.monotonic(), self._leer("/external/filament", lento=5))
+            return self._archivo[1]
 
     def _leer(self, ruta, lento=1):
         """GET a Spoolman. Levanta RedError (NoExiste si es 404)."""
@@ -282,10 +300,14 @@ class Rollos:
             return self._leer("/external/filament/search?" + urllib.parse.urlencode(
                 {"query": q, "limit": MAX_RESULTADOS}), lento=3)
         except NoExiste:  # Spoolman sin /search: llega el archivo entero y se filtra aquí
-            return [e for e in self._leer("/external/filament", lento=5)
+            return [e for e in self._catalogo_entero()
                     if _coincide(q, e.get("manufacturer"), e.get("name"), e.get("material"))]
 
     def nuevo(self, datos):
+        with self._turno:
+            return self._alta(datos)
+
+    def _alta(self, datos):
         """Valida todo antes de escribir; crea marca y filamento si faltan, la bobina, y la deja en la ranura."""
         impresora, slot = str(datos.get("impresora") or ""), str(datos.get("slot") or "")
         filamento_id, externo_id = datos.get("filamento_id"), datos.get("externo_id")
@@ -294,7 +316,13 @@ class Rollos:
             return _malo(error)
         if bool(filamento_id) == bool(externo_id):
             return _malo("elige un filamento")
+        pedido = (str(filamento_id or ""), str(externo_id or ""))
+        anterior = self._ultima.get((impresora, slot))
         bobinas = self._leer("/spool")
+        if anterior and anterior[0] == pedido and time.monotonic() - anterior[2] < MISMO_PEDIDO:
+            puesta = ranuras._por_slot(impresora, bobinas).get(slot)
+            if puesta and puesta["id"] == anterior[1]:
+                return 200, {"ok": True, "mensaje": f"Ese rollo ya quedó registrado en {slot}"}
         if filamento_id:
             filamento = next((f for f in self._leer("/filament") if str(f["id"]) == str(filamento_id)), None)
             if filamento is None:
@@ -310,14 +338,18 @@ class Rollos:
         nueva = {"id": creada["id"], "location": sincro.ESTANTE, "filament": filamento}
         cfg = self.cfg_fn()
         try:
+            # mientras se creaba, un botón del aviso o el vigilante pudieron llenar la ranura: se mira de nuevo
+            otras = [b for b in self._leer("/spool") if b["id"] != nueva["id"]]
             ok, mensaje = sincro.elegir(
-                impresora, slot, nueva["id"], bobinas + [nueva],
+                impresora, slot, nueva["id"], otras + [nueva],
                 lambda spool, loc: spoolman.ubicar(cfg["spoolman_url"], spool, loc, cfg["http_timeout"]))
         except RedError as e:
             log.error("bobina %s creada pero no quedó en %s: %s", nueva["id"], slot, e)
             return 502, {"ok": False, "mensaje": f"La bobina {nueva['id']} quedó registrada en el {sincro.ESTANTE}, "
                                                  f"pero no pude ponerla en {slot}: elígela en la lista."}
         log.info("rollo nuevo: bobina %s en %s %s", nueva["id"], impresora, slot)
+        if ok:
+            self._ultima[impresora, slot] = (pedido, nueva["id"], time.monotonic())
         return 200 if ok else 400, {"ok": ok, "mensaje": mensaje}
 
     def _filamento_externo(self, externo_id):
@@ -326,7 +358,7 @@ class Rollos:
         ya = next((f for f in ya if f.get("external_id") == externo_id), None)
         if ya:
             return ya
-        e = next((x for x in self._leer("/external/filament", lento=5) if x.get("id") == externo_id), None)
+        e = next((x for x in self._catalogo_entero() if x.get("id") == externo_id), None)
         if not e or not e.get("density") or not e.get("diameter"):
             return None
         marca = str(e.get("manufacturer") or "").strip()

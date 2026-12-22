@@ -13,6 +13,7 @@
   main { max-width:640px; margin:0 auto; padding:20px 16px 40px; }
   h1 { font-size:1.35rem; margin:0 0 4px; }
   h2 { font-size:1.05rem; margin:0 0 8px; }
+  p.sub .color { display:inline-block; width:18px; height:18px; vertical-align:-3px; margin:0 6px; }
   p.sub, .nota { margin:4px 0 12px; color:var(--suave); font-size:.92rem; }
   input { width:100%; padding:14px; font-size:1rem; border-radius:12px; border:1px solid #4a4553;
           background:var(--tarjeta); color:var(--texto); }
@@ -31,8 +32,12 @@
 </head>
 <body>
 <main>
-  <h1>¿qué rollo pusiste?</h1>
-  <p class="sub" id="donde"></p>
+  <header>
+    <h1>¿qué rollo pusiste?</h1>
+    <p class="sub"><span id="donde"></span><span id="pantalla" class="oculto">
+      · <span class="color" id="colorPantalla"></span>el color que elegiste en la pantalla</span></p>
+    <p class="sub" id="hoy"></p>
+  </header>
   <div id="final" class="tarjeta oculto" role="status"></div>
   <div id="elegir">
     <input id="filtro" type="search" autocomplete="off" placeholder="filtrar: marca, nombre o material">
@@ -51,12 +56,16 @@
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const impresora = q.get("impresora") || "", slot = q.get("slot") || "", color = q.get("color") || "";
-const donde = impresora + " · ranura " + slot + (color ? " · la pantalla dice " + color : "");
-$("donde").textContent = donde;
+$("donde").textContent = impresora + " · ranura " + slot;
+if (color) {
+  $("colorPantalla").style.background = "#" + color.replace("#", "").slice(0, 6);
+  $("pantalla").classList.remove("oculto");
+}
 let rollos = [], espera = null, pedido = 0, ocupado = false;
 
 function boton(colorHex, titulo, detalle, alTocar) {
   const b = document.createElement("button"); b.type = "button"; b.className = "rollo";
+  b.disabled = ocupado;  // la lista se puede volver a pintar mientras se guarda
   const c = document.createElement("span"); c.className = "color";
   if (colorHex) c.style.background = "#" + colorHex.replace("#", "").slice(0, 6);
   const t = document.createElement("span"); t.textContent = titulo;
@@ -99,7 +108,7 @@ function pintar() {
   const vistos = rollos.filter((r) => palabras.every((p) =>
     (r.marca + " " + r.nombre + " " + r.material).toLowerCase().includes(p)));
   $("lista").replaceChildren(...vistos.map((r) => boton(r.color, r.nombre,
-    [r.marca, r.material, r.restante === null ? "? g" : Math.round(r.restante) + " g", "bobina " + r.id]
+    [r.marca, r.material, r.restante == null ? "sin peso" : Math.round(r.restante) + " g", "bobina " + r.id]
       .filter(Boolean).join(" · "),
     () => enviar("/api/rollo?" + new URLSearchParams({ impresora, slot, bobina: r.id })))));
   $("estado").textContent = vistos.length ? "El más parecido primero." : "No hay ninguno así en el estante.";
@@ -109,7 +118,7 @@ async function cargar() {
   try {
     const d = await leer("/api/rollos?" + new URLSearchParams({ impresora, slot, color }));
     rollos = d.rollos;
-    $("donde").textContent = donde + (d.actual ? " · hoy está " + d.actual.nombre : "");
+    $("hoy").textContent = d.actual ? "Spoolman tiene aquí: " + d.actual.nombre : "Spoolman no tiene nada en esta ranura";
     pintar();
   } catch (err) {
     $("estado").textContent = "No pude cargar los rollos: " + err.message;
