@@ -20,7 +20,8 @@ casos. Al parar la unidad corre `filtro-red.sh baja` y quita todo. Se puede repe
 ponerlas y nunca deja copias.
 
 La lista de ejemplo cierra el 1984 (go2rtc), el 8090 (asistente), el 8554, 8555 y 8556 (RTSP y WebRTC de la cámara) y el
-7912 (Spoolman). La tabla de puertos que abre cada módulo se genera en el [README raíz](../../README.md).
+7912 (Spoolman) y el 8093 (los botones Vigilar de la página `/tiendas/`, del módulo
+[stock-tiendas](../stock-tiendas/README.md)). La tabla de puertos que abre cada módulo se genera en el [README raíz](../../README.md).
 
 ## Qué NO hace
 
@@ -72,7 +73,7 @@ Edita `sudo nano /etc/ayunka/filtro-red/filtro-red.env` y aplica el cambio con `
 
 ```
 INTERFAZ=wlan0
-PUERTOS_CERRADOS=1984,8090,8554,8555,8556,7912
+PUERTOS_CERRADOS=1984,8090,8554,8555,8556,7912,8093
 ```
 
 - `INTERFAZ`: la interfaz de tu red local (míralo con `ip -br link`); solo el tráfico que entra por ella se corta.

@@ -11,6 +11,8 @@ flowchart LR
   st -- "vuelve el stock o baja el precio" --> ntfy["ntfy"] --> cel["Celular"]
   st --> est[("/var/lib/stock-tiendas<br/>stock.json e historial CSV")]
   est -- "solo stock.json y vigilar.json" --> web["http://#lt;nombre o IP de tu Pi#gt;/tiendas/<br/>módulo tablero"]
+  web -- "botón 🔔 Vigilar" --> api["stock-tiendas-vigilar<br/>puerto 8093, /tiendas/api/vigilar"]
+  api -- "agrega o quita reglas de la página" --> v
 ```
 
 Todos los días a las 09:00 (`Persistent=true`: si la Pi estaba apagada, corre al encender) el servicio `stock-tiendas` lee
@@ -51,6 +53,11 @@ stock** o **baja de precio**. La primera corrida no avisa nada: no tiene con qu�
 En la Raspberry Pi (o cualquier Debian con systemd) con salida a internet, como `stock-tiendas.service` (una pasada, no
 queda corriendo) disparado por `stock-tiendas.timer`. Usa un usuario temporal de systemd (`DynamicUser`), que solo escribe en
 su carpeta de estado `/var/lib/stock-tiendas`.
+
+Los botones de la página los atiende otro servicio, `stock-tiendas-vigilar.service`, que sí queda corriendo (puerto 8093).
+Lo corre un usuario del sistema llamado `ayunka-tiendas`, sin contraseña y sin permisos de nada más: solo puede escribir en
+`/etc/ayunka/stock-tiendas`, donde vive `vigilar.json`. El instalador lo crea y lo deja encendido. Para que los botones
+funcionen hace falta además el módulo [tablero](../tablero/README.md), que es quien muestra la página.
 
 ## Depende de
 
@@ -114,6 +121,68 @@ mayúsculas. Campos: `nombre` (lo que dice el aviso), `color`, `tipo` (exacto: `
 4. Si no hay tópico, `--avisar` escribe «sin NTFY_TOPICO: no se mandó nada» y no envía nada.
 
 `NTFY_SERVIDOR` (por defecto `https://ntfy.sh`) sigue el mismo orden.
+
+### Vigilar desde la página
+
+Sin editar ningún archivo: en la página `/tiendas/` cada filamento trae un botón para vigilarlo. Hace falta tener instalados
+stock-tiendas y [tablero](../tablero/README.md), y la Pi encendida.
+
+**Paso a paso**
+
+1. En el navegador del celular o del computador (en tu red local o con Tailscale), escribe en la barra de arriba
+   `http://<nombre o IP de tu Pi>/tiendas/`, por ejemplo `http://mi-pi.local/tiendas/` o `http://192.0.2.20/tiendas/`.
+   Debes ver la lista de filamentos de las tiendas, cada uno con su precio y su stock.
+2. Busca el filamento que quieres y toca **🔔 Vigilar**. Debe cambiar a **🔕 Dejar de vigilar** y el filamento
+   queda anotado en «Lo que vigilas» (esa sección muestra los más baratos por kilo que tienen stock, así que un
+   filamento sin stock puede no aparecer ahí). Que el botón haya cambiado significa que quedó guardado.
+3. Para dejar de vigilarlo, toca **🔕 Dejar de vigilar**. Vuelve a verse **🔔 Vigilar**.
+4. Listo, no hay nada más que hacer. **El aviso llega en la corrida de las 09:00**, no al tocar el botón: ese día,
+   si ese filamento volvió a tener stock o bajó de precio, te llega un aviso por ntfy al celular, igual que los que ya
+   recibes. Si quieres probarlo antes, corre `sudo systemctl start stock-tiendas` (como en «Probar que funciona»).
+
+**Qué vigila el botón.** La misma marca, el mismo material (PLA, PETG…) y el mismo color, **en cualquier tienda y sin
+importar el acabado**: «Negro Mate» y «Black» cuentan como el mismo color. Una sola vez que lo toques sirve para las cuatro
+tiendas. Si el color es solo una palabra de acabado, como «Rainbow», se vigila tal cual.
+
+**Lo que escribas a mano en `vigilar.json` no se toca.** Los botones solo agregan y quitan las reglas que ellos mismos
+crearon (llevan `"origen": "pagina"`); tus reglas escritas a mano se quedan como están, aunque aprietes botones. El máximo
+es 50 reglas en total, a mano o de la página.
+
+**Cómo comprobar que el servicio corre.** En la Pi (por SSH o con pantalla y teclado), escribe:
+
+```
+sudo systemctl status stock-tiendas-vigilar
+```
+
+*Si funciona*, en la tercera línea dice `Active: active (running)` en verde. Para salir de esa pantalla, aprieta la tecla `q`.
+
+#### Si algo falla
+
+- **No aparecen los botones y la página dice «Para vigilar desde aquí, instala stock-tiendas en esta Pi».** El servicio de
+  los botones no está instalado o no responde. En la Pi, desde la carpeta del repo, escribe `sudo bash instalar.sh stock-tiendas`
+  (se puede repetir sin riesgo, no pisa tu `vigilar.json`) y recarga la página.
+- **No aparecen los botones y no hay mensaje.** Prueba primero que el servicio corra con el comando de arriba. Si dice
+  `inactive` o `failed`, mira el motivo con `journalctl -u stock-tiendas-vigilar -n 20` y arráncalo con
+  `sudo systemctl restart stock-tiendas-vigilar`.
+- **Un filamento dice «Esta tienda no dice la marca o el color: no se puede vigilar».** La tienda publicó ese producto sin
+  marca o sin color, y sin eso no se puede comparar. Vigila otro de la lista o, si lo quieres, escribe la regla a mano en
+  `vigilar.json` (mira «Configurar»).
+- **Un filamento dice «Esta tienda no dice el material: no se puede vigilar».** Lo mismo, pero falta el material (PLA,
+  PETG…). Se arregla igual: otro filamento, o una regla a mano.
+- **Al tocar el botón sale «Este pedido viene de otra página y no se acepta» (es el error 403).** El servicio solo acepta
+  pedidos de la página de tu propia Pi, y esta se abrió desde otro sitio. Cierra esa pestaña, escribe tú mismo `http://<nombre o IP de tu Pi>/tiendas/` en la barra de arriba y vuelve a tocar.
+- **Sale «Ya hay 50 reglas, que es el máximo».** Quita alguna que ya no uses: con **🔕 Dejar de vigilar** si es de la
+  página, o borrando su línea en `vigilar.json` si la escribiste a mano. Después vuelve a tocar el botón.
+- **Sale que el archivo `/etc/ayunka/stock-tiendas/vigilar.json` no es un JSON válido** (o «debería ser un objeto» o
+  «debería ser una lista»). Alguien editó el archivo a mano y quedó con un error, y por seguridad el servicio **no lo
+  pisa**. Ábrelo con `sudo nano /etc/ayunka/stock-tiendas/vigilar.json`, busca la coma, llave o corchete que falta o sobra
+  (el mensaje de la página dice qué archivo es), guarda con `Ctrl+O`, `Enter` y sal con `Ctrl+X`. Luego vuelve a tocar el botón.
+- **Sale «No pude guardar el cambio» o «El servicio de vigilar no responde bien»: se apagó el servicio.** Mira el estado con
+  `sudo systemctl status stock-tiendas-vigilar`. Si no dice `active (running)`, escribe
+  `sudo systemctl restart stock-tiendas-vigilar`, espera unos segundos, vuelve a mirar el estado y recarga la página.
+- **Toqué el botón pero no me llegó ningún aviso.** Es lo normal hasta las 09:00, y ese día solo avisa si el filamento volvió
+  a tener stock o bajó de precio. Si sigue sin llegar, revisa que tengas el módulo [avisos](../avisos/README.md) (mira
+  «Problemas conocidos»: «sin NTFY_TOPICO»).
 
 ## Probar que funciona
 
