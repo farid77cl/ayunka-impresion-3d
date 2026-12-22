@@ -37,8 +37,11 @@ def leer_config(archivo=None, entorno=None):
     except FileNotFoundError:
         pass
     except OSError as e:
-        print(f"No puedo leer {archivo} ({e.strerror}): uso los valores por defecto. "
-              "Lo guarda el administrador (modo 600); córrelo con sudo.", file=sys.stderr)
+        # Como servicio, systemd ya cargó el archivo con EnvironmentFile (como root) y sus valores vienen en el
+        # entorno: que el usuario del servicio no pueda volver a leerlo es lo esperado y no merece aviso.
+        if not any(entorno.get(clave) for clave in DEFECTOS):
+            print(f"No puedo leer {archivo} ({e.strerror}): uso los valores por defecto. "
+                  "Lo guarda el administrador (modo 600); córrelo con sudo.", file=sys.stderr)
     cfg = {}
     for clave, defecto in DEFECTOS.items():
         valor = entorno.get(clave) or delarchivo.get(clave)
