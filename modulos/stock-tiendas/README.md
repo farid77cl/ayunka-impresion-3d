@@ -78,8 +78,8 @@ Desde la raíz del repo, en la Pi (con `sudo`):
 bash instalar.sh stock-tiendas
 ```
 
-Deja el código en `/opt/ayunka/stock-tiendas`, tu lista en `/etc/ayunka/stock-tiendas/vigilar.json` (se crea desde el
-ejemplo solo si no existe) y activa el temporizador diario. Si el tablero está instalado, también le deja el trozo de
+Deja el código en `/opt/ayunka/stock-tiendas`, tu lista en `/etc/ayunka/stock-tiendas/vigilar.json` (se crea vacía
+solo si no existe) y activa el temporizador diario. Si el tablero está instalado, también le deja el trozo de
 nginx que sirve `/tiendas/` y recarga la portada; si lo instalas después, él lo recoge solo. Se puede repetir: no pisa
 tu `vigilar.json`.
 
@@ -98,7 +98,9 @@ Servicio externo opcional: [ntfy](../../docs/servicios/ntfy.md): recibe los avis
 
 ## Configurar
 
-**Qué vigilar.** Edita `sudo nano /etc/ayunka/stock-tiendas/vigilar.json`. Se lee en cada corrida, no hace falta reiniciar:
+**Qué vigilar.** La lista parte vacía. Lo más fácil es usar los botones de la página (mira «Vigilar desde la página»).
+Si prefieres escribir reglas a mano, edita `sudo nano /etc/ayunka/stock-tiendas/vigilar.json`. Se lee en cada corrida, no
+hace falta reiniciar. Por ejemplo:
 
 ```json
 {
@@ -111,6 +113,7 @@ Servicio externo opcional: [ntfy](../../docs/servicios/ntfy.md): recibe los avis
 
 Una regla calza si **todos** sus campos calzan; dentro de un campo basta que calce uno. Se compara sin tildes ni
 mayúsculas. Campos: `nombre` (lo que dice el aviso), `color`, `tipo` (exacto: `PLA`, `PLA+`, `PETG`…), `tienda` y `marca`.
+Cada campo, salvo `nombre`, va entre corchetes aunque tenga un solo valor: `["negro"]`, no `"negro"`.
 
 **El tópico de avisos.** Se busca en este orden:
 
@@ -144,9 +147,10 @@ stock-tiendas y [tablero](../tablero/README.md), y la Pi encendida.
 importar el acabado**: «Negro Mate» y «Black» cuentan como el mismo color. Una sola vez que lo toques sirve para las cuatro
 tiendas. Si el color es solo una palabra de acabado, como «Rainbow», se vigila tal cual.
 
-**Lo que escribas a mano en `vigilar.json` no se toca.** Los botones solo agregan y quitan las reglas que ellos mismos
-crearon (llevan `"origen": "pagina"`); tus reglas escritas a mano se quedan como están, aunque aprietes botones. El máximo
-es 50 reglas en total, a mano o de la página.
+**Tus reglas escritas a mano también se ven en la página.** Salen en «Lo que vigilas», cada una con su botón
+**🔕 Dejar de vigilar**: tocarlo la quita de `vigilar.json`, igual que si la borraras tú. Los botones de la lista de
+filamentos, en cambio, solo cambian las reglas que creó la página (llevan `"origen": "pagina"`). El máximo es 50 reglas en
+total, a mano o de la página.
 
 **Cómo comprobar que el servicio corre.** Un servicio es un programa que la Pi mantiene encendido sola; aquí, el que recibe
 los toques de los botones. En la Pi (por SSH, que es entrar a la Pi desde otro equipo escribiendo comandos, o con pantalla
@@ -185,13 +189,17 @@ Primero mira qué dice la página, arriba de la lista o junto al botón, y busca
 - **Al tocar el botón sale «Este pedido viene de otra página y no se acepta» (es el error 403).** El servicio solo acepta
   pedidos de la página de tu propia Pi, y esta se abrió desde otro sitio. Cierra esa pestaña, escribe tú mismo
   `http://<nombre o IP de tu Pi>/tiendas/` en la barra de arriba y vuelve a tocar.
-- **Sale «Ya hay 50 reglas, que es el máximo».** Quita alguna que ya no uses: con **🔕 Dejar de vigilar** si es de la
-  página, o borrando su línea en `vigilar.json` si la escribiste a mano. Después vuelve a tocar el botón.
+- **Sale «Ya hay 50 reglas, que es el máximo».** Quita alguna que ya no uses: en «Lo que vigilas» toca su
+  **🔕 Dejar de vigilar** (sirve también para las que escribiste a mano). Después vuelve a tocar el botón.
 - **Arriba dice que el archivo `/etc/ayunka/stock-tiendas/vigilar.json` no es un JSON válido** (o «debería ser un objeto»
   o «debería ser una lista»; JSON es el formato de texto con llaves y comas en que está escrita tu lista). Alguien editó el
   archivo a mano y quedó con un error; por seguridad el servicio **no lo pisa**, y mientras esté roto no hay botones.
   Ábrelo con `sudo nano /etc/ayunka/stock-tiendas/vigilar.json`, busca la coma, llave o corchete que falta o sobra, guarda
   con `Ctrl+O`, `Enter` y sal con `Ctrl+X`. Luego recarga la página con F5: deben volver los botones.
+- **Arriba dice que «la regla número …» no está entre llaves o tiene un campo mal escrito.** El archivo es un JSON válido,
+  pero esa regla (contando desde arriba, la primera es la 1) no tiene la forma que se espera. Ábrela con el mismo `nano` de
+  arriba: cada regla va entre llaves `{ }`, y `marca`, `tipo`, `color` y `tienda` van entre corchetes, por ejemplo
+  `"color": ["negro"]` y no `"color": "negro"`. Guarda, sal y recarga con F5.
 - **Toqué el botón pero no me llegó ningún aviso.** Es lo normal hasta las 09:00, y ese día solo avisa si el filamento volvió
   a tener stock o bajó de precio. Si sigue sin llegar, revisa que tengas el módulo [avisos](../avisos/README.md) (mira
   «Problemas conocidos»: «sin NTFY_TOPICO»).
@@ -226,7 +234,7 @@ python3 -m venv .venv
 
 ```
 sudo bash modulos/stock-tiendas/desinstalar.sh          # quita el temporizador, el servicio y el código; deja vigilar.json y el historial
-sudo bash modulos/stock-tiendas/desinstalar.sh --todo   # borra también /etc/ayunka/stock-tiendas y /var/lib/stock-tiendas
+sudo bash modulos/stock-tiendas/desinstalar.sh --todo   # borra también /etc/ayunka/stock-tiendas, /var/lib/stock-tiendas y el usuario ayunka-tiendas
 ```
 
 ## Problemas conocidos

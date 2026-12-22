@@ -184,6 +184,49 @@ def test_leer_con_vigilar_que_no_es_lista(tmp_path):
     assert str(ruta) in str(e.value)
 
 
+def test_quitar_una_regla_escrita_a_mano(servidor):
+    mano = {"nombre": "rosado en CICLA", "tienda": ["CICLA"], "color": ["rosad"]}
+    otra = {"nombre": "negro a mano", "color": ["negro"]}
+    servidor.ruta.write_text(json.dumps({"_nota": "n", "vigilar": [mano, otra]}), encoding="utf-8")
+    estado, _, datos = servidor.post({"accion": "quitar", "nombre": "rosado en CICLA"})
+    assert estado == 200
+    assert datos["vigilar"] == [otra]
+    assert json.loads(servidor.ruta.read_text(encoding="utf-8")) == {"_nota": "n", "vigilar": [otra]}
+
+
+@pytest.mark.parametrize("vigilar", [
+    ["no soy una regla"],
+    [3],
+    [None],
+    [{"nombre": "x", "color": "negro"}],
+    [{"nombre": "x", "marca": ["eSUN", 3]}],
+    [{"nombre": "x", "tipo": "PLA"}],
+    [{"nombre": "x", "tienda": {"a": 1}}],
+])
+def test_leer_regla_mal_formada(tmp_path, vigilar):
+    ruta = tmp_path / "v.json"
+    ruta.write_text(json.dumps({"vigilar": vigilar}), encoding="utf-8")
+    with pytest.raises(va.ErrorArchivo) as e:
+        va.leer(ruta)
+    assert str(ruta) in str(e.value)
+
+
+def test_regla_mal_formada_da_500_con_el_archivo_y_no_se_pisa(servidor):
+    crudo = json.dumps({"vigilar": [{"nombre": "x", "color": "negro"}]})
+    servidor.ruta.write_text(crudo, encoding="utf-8")
+    estado, _, datos = servidor.pedir("GET")
+    assert estado == 500 and str(servidor.ruta) in datos["error"]
+    estado, _, datos = servidor.post(_agregar())
+    assert estado == 500 and str(servidor.ruta) in datos["error"]
+    assert servidor.ruta.read_text(encoding="utf-8") == crudo
+
+
+def test_ejemplo_parte_vacio_y_con_nota():
+    ejemplo = json.loads((AQUI.parent / "vigilar.example.json").read_text(encoding="utf-8"))
+    assert ejemplo["vigilar"] == []
+    assert ejemplo["_nota"]
+
+
 def test_main_defaults():
     args = va._argumentos([])
     assert args.puerto == 8093

@@ -33,6 +33,7 @@ MAX_TEXTO = 80
 MAX_NOMBRE = 260  # el nombre de una regla es «marca tipo color»: cada parte puede llegar a MAX_TEXTO
 MAX_REGLAS = 50
 MAX_LECTURA = 1 << 20  # lo máximo que se lee de un cuerpo enorme antes de rechazarlo
+CAMPOS_LISTA = ("marca", "tipo", "color", "tienda")  # si una regla los trae, son listas de textos
 
 _CANDADO = threading.Lock()
 
@@ -61,6 +62,12 @@ def leer(ruta):
     datos.setdefault("vigilar", [])
     if not isinstance(datos["vigilar"], list):
         raise ErrorArchivo(f"En {ruta} la clave \"vigilar\" debería ser una lista. Revísalo y vuelve a intentar.")
+    for i, regla in enumerate(datos["vigilar"], start=1):
+        if not isinstance(regla, dict):
+            raise ErrorArchivo(f"En {ruta} la regla número {i} de \"vigilar\" no está entre llaves {{ }}. Revísala y vuelve a intentar.")
+        for campo in CAMPOS_LISTA:
+            if campo in regla and not (isinstance(regla[campo], list) and all(isinstance(v, str) for v in regla[campo])):
+                raise ErrorArchivo(f"En {ruta} la regla número {i} tiene \"{campo}\" mal escrito: debería ser una lista de textos entre corchetes, por ejemplo [\"negro\"]. Revísala y vuelve a intentar.")
     return datos
 
 
@@ -127,10 +134,9 @@ def agregar(datos, marca, tipo, color):
 
 
 def quitar(datos, nombre):
-    """Quita las reglas de la página con ese nombre. Las escritas a mano no se tocan."""
+    """Quita las reglas con ese nombre, sean de la página o escritas a mano."""
     nombre = _texto(nombre, "nombre", MAX_NOMBRE)
-    datos["vigilar"] = [r for r in datos["vigilar"]
-                        if not (isinstance(r, dict) and r.get("origen") == "pagina" and r.get("nombre") == nombre)]
+    datos["vigilar"] = [r for r in datos["vigilar"] if not (isinstance(r, dict) and r.get("nombre") == nombre)]
     return datos
 
 

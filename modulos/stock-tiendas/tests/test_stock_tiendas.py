@@ -297,6 +297,22 @@ def test_avisar_con_topico_del_entorno_manda_al_servidor_del_entorno(monkeypatch
     assert enviados == [("tu-topico-secreto", "https://ntfy.ejemplo")]
 
 
+def test_main_lee_vigilar_json_con_bom(monkeypatch, tmp_path):
+    """Un vigilar.json guardado con BOM (algunos editores de Windows lo agregan) se lee igual que la API."""
+    antes = [st._fila(tienda="CICLA", marca="CICLA", tipo="PLA", color="Rosado", producto="p", precio_clp=9000,
+                      stock=False, url="u")]
+    ahora = [dict(antes[0], stock=True)]
+    (tmp_path / "stock.json").write_text(json.dumps({"filas": antes}), encoding="utf-8")
+    (tmp_path / "vigilar.json").write_text(json.dumps({"vigilar": [{"nombre": "rosado", "color": ["rosad"]}]}),
+                                           encoding="utf-8-sig")
+    monkeypatch.setattr(st, "correr_tiendas", lambda tiendas: (ahora, {}))
+    monkeypatch.setenv("NTFY_TOPICO", "tu-topico-secreto")
+    enviados = []
+    monkeypatch.setattr(st, "mandar_ntfy", lambda av, topico, servidor: enviados.append(av))
+    st.main(["--avisar", "--salida", str(tmp_path), "--vigilar", str(tmp_path / "vigilar.json")])
+    assert len(enviados) == 1
+
+
 def test_la_salida_por_defecto_es_la_carpeta_de_estado_del_servicio():
     assert st.SALIDA_DEFECTO == "/var/lib/stock-tiendas"
 
@@ -370,6 +386,14 @@ def test_desinstalar_quita_la_unidad_de_la_api(tmp_path):
     r = _correr("desinstalar.sh", tmp_path)
     assert r.returncode == 0, r.stderr
     assert not unidad.exists()
+
+
+def test_desinstalar_todo_borra_el_usuario_del_servicio():
+    """instalar.sh crea ayunka-tiendas fuera de RAIZ; desinstalar --todo lo borra, con la misma condición."""
+    texto = (Path(__file__).resolve().parents[1] / "desinstalar.sh").read_text(encoding="utf-8")
+    todo = texto.split('if [ "${1:-}" = "--todo" ]; then', 1)[1].split("else", 1)[0]
+    assert 'if [ -z "$RAIZ" ] && id ayunka-tiendas' in todo
+    assert "userdel ayunka-tiendas" in todo
 
 
 # ---- vigilar por color de la página -------------------------------------------------------------

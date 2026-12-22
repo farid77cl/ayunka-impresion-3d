@@ -500,7 +500,7 @@ def main(argv=None):
     ruta = salida / "stock.json"
     anteriores = json.loads(ruta.read_text(encoding="utf-8"))["filas"] if ruta.exists() else []
     vig = Path(a.vigilar)
-    reglas = json.loads(vig.read_text(encoding="utf-8"))["vigilar"] if vig.exists() else []
+    reglas = json.loads(vig.read_text(encoding="utf-8-sig"))["vigilar"] if vig.exists() else []
     lista = avisos(anteriores, filas, reglas)
 
     # una tienda que falló hoy conserva sus filas de ayer, marcadas, para que el tablero no quede vacío

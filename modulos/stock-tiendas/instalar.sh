@@ -34,7 +34,7 @@ if [ -e "$CONF/vigilar.json" ]; then
   echo "Ya existe $CONF/vigilar.json: no se toca."
 else
   install -m 644 "$AQUI/vigilar.example.json" "$CONF/vigilar.json"
-  echo "Creado $CONF/vigilar.json con una regla de ejemplo: cámbiala por lo que quieres vigilar."
+  echo "Creado $CONF/vigilar.json vacío: agrega lo que quieres vigilar con el botón «Vigilar» de la página de tiendas."
 fi
 # El servicio de los botones corre como ayunka-tiendas y guarda ahí la lista; el archivo sigue legible para todos
 # porque stock-tiendas.service (usuario temporal) lo lee. Con RAIZ (pruebas) no se cambian dueños.
