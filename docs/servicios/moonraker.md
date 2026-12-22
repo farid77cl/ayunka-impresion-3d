@@ -5,6 +5,8 @@
 ## Qué es
 La API web de Klipper. Los módulos que vigilan la impresora le preguntan por temperatura, estado y progreso.
 
+¿No sabes si tu impresora lo tiene, o es una Bambu Lab o una Prusa? Mira [¿Funciona con mi impresora?](../impresoras.md).
+
 ## Dónde corre
 **En la propia impresora**, no en la Pi ni en este repo. Este repo no lo instala: la impresora tiene que traer Klipper y Moonraker. Muchas máquinas ya vienen así (por ejemplo las que corren Fluidd o Mainsail). Si la tuya no, sigue la guía oficial de Moonraker: https://moonraker.readthedocs.io/
 
