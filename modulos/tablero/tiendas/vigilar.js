@@ -22,7 +22,7 @@
   function colorVigilable(color) {
     const todas = sinTildes(color).match(/[a-z0-9]+/g) || [];
     const palabras = todas.filter((w) => !esAcabado(w));
-    return (palabras.length ? palabras : todas).map((w) => (Object.hasOwn(COLORES_EN, w) ? COLORES_EN[w] : w)).sort().join(' ');
+    return (palabras.length ? palabras : todas).map((w) => (Object.prototype.hasOwnProperty.call(COLORES_EN, w) ? COLORES_EN[w] : w)).sort().join(' ');
   }
 
   // Misma clave que usa la API para no repetir reglas: marca sin tildes y en minúsculas, material y color normalizado.
@@ -44,7 +44,7 @@
 
   // La clave de una regla creada desde la página (la que guarda la API); null si no es de la página.
   function claveDeRegla(regla) {
-    if (!regla || regla.origen !== 'pagina' || !Array.isArray(regla.marca) || !Array.isArray(regla.tipo)) return null;
+    if (!regla || typeof regla !== 'object' || regla.origen !== 'pagina' || !Array.isArray(regla.marca) || !Array.isArray(regla.tipo)) return null;
     const marca = sinTildes(regla.marca[0]).trim();
     const tipo = String(regla.tipo[0] || '');
     return marca && tipo && regla.color_vigilable ? `${marca}|${tipo}|${regla.color_vigilable}` : null;

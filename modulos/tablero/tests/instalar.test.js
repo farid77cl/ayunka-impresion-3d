@@ -167,6 +167,7 @@ test('desinstalar baja la portada, deja la configuración y --todo la borra; no 
     assert.ok(e.llamadas().includes('docker rm -f portada'));
     assert.ok(fs.existsSync(path.join(e.raiz, 'etc/ayunka/tablero/tablero.env')), 'la configuración se queda');
     assert.ok(!fs.existsSync(path.join(e.raiz, 'srv/portada/index.html')));
+    assert.ok(!fs.existsSync(path.join(e.raiz, 'srv/portada/tiendas/vigilar.js')), 'el script de los botones también se va');
     assert.ok(!fs.existsSync(path.join(e.raiz, 'etc/ayunka/tablero.d/k2.conf')));
     assert.ok(fs.existsSync(path.join(e.raiz, 'etc/ayunka/tablero.d/camara.conf')), 'el trozo de otro módulo no se toca');
     assert.ok(fs.existsSync(path.join(e.raiz, 'srv/portada/timelapse')));

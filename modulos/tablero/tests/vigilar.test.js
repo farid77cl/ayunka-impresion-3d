@@ -57,3 +57,22 @@ test('motivoSinBoton dice qué falta, o nada si se puede vigilar', () => {
   assert.strictEqual(V.motivoSinBoton({ marca: 'eSUN', tipo: 'otro', color: 'Rojo' }), 'Esta tienda no dice el material: no se puede vigilar');
   assert.strictEqual(V.motivoSinBoton({ marca: 'eSUN', tipo: 'PLA', color: 'Rojo' }), '');
 });
+
+test('claveDeRegla da null, sin romperse, con una regla que no es objeto', () => {
+  for (const r of ['texto', 3, null, undefined, true]) assert.strictEqual(V.claveDeRegla(r), null);
+});
+
+test('funciona en navegadores sin Object.hasOwn (iOS viejo)', () => {
+  const original = Object.hasOwn;
+  const ruta = require.resolve('../tiendas/vigilar.js');
+  delete Object.hasOwn;
+  delete require.cache[ruta];
+  try {
+    const W = require(ruta);
+    assert.strictEqual(W.colorVigilable('Black Matte'), 'negro');
+    assert.strictEqual(W.colorVigilable('constructor'), 'constructor');
+  } finally {
+    Object.hasOwn = original;
+    delete require.cache[ruta];
+  }
+});

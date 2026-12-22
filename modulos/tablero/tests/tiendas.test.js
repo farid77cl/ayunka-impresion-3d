@@ -87,14 +87,39 @@ test('Dejar de vigilar manda quitar con el nombre de la regla', async (t) => {
   });
 });
 
-test('una regla escrita a mano se ve en «Lo que vigilas» pero no cambia ningún botón ni se puede quitar desde la página', async (t) => {
+test('una regla escrita a mano se ve en «Lo que vigilas», no cambia los botones de la lista y se puede quitar desde su tarjeta', async (t) => {
   await cargar();
   if (saltar) return t.skip(saltar);
   const mano = { nombre: 'Negro a mano', color: ['negro'] };
-  await abrir({ api: { status: 200, cuerpo: { vigilar: [mano] } } }, async (p) => {
+  await abrir({ api: { status: 200, cuerpo: { vigilar: [mano] } }, post: { status: 200, cuerpo: { vigilar: [] } } }, async (p, posts) => {
     assert.strictEqual(await p.locator('#sec-vig').isVisible(), true);
-    assert.strictEqual(await p.locator('button.vigilar.activo').count(), 0);
-    assert.strictEqual(await p.locator('button.vigilar', { hasText: '🔔 Vigilar' }).count(), 2);
+    assert.strictEqual(await p.locator('#lista button.vigilar.activo').count(), 0);
+    assert.strictEqual(await p.locator('#lista button.vigilar', { hasText: '🔔 Vigilar' }).count(), 2);
+    await p.locator('#vig button.vigilar.activo', { hasText: '🔕 Dejar de vigilar' }).click();
+    await p.locator('#sec-vig').waitFor({ state: 'hidden' });
+    assert.deepStrictEqual(posts, [{ accion: 'quitar', nombre: 'Negro a mano' }]);
+  });
+});
+
+test('una regla mal escrita en la lista no rompe la página: los botones siguen y las demás reglas se ven', async (t) => {
+  await cargar();
+  if (saltar) return t.skip(saltar);
+  const malas = ['no soy una regla', null, 3, { nombre: 'color sin corchetes', color: 'negro', tipo: 'PLA+' }];
+  await abrir({ api: { status: 200, cuerpo: { vigilar: [...malas, REGLA] } } }, async (p) => {
+    assert.strictEqual(await p.locator('#lista button.vigilar').count(), 2);
+    assert.strictEqual(await p.locator('#lista button.vigilar.activo').count(), 1, 'la regla buena sigue marcando su fila');
+    assert.strictEqual(await p.locator('#vig .vig').count(), 2, 'se ven las dos reglas que son objetos');
+    assert.match(await p.locator('#vig').innerText(), /color sin corchetes[\s\S]*eSUN PLA\+ Negro/);
+  });
+});
+
+test('si el servicio dice que el archivo tiene una regla mal escrita, el mensaje se ve arriba', async (t) => {
+  await cargar();
+  if (saltar) return t.skip(saltar);
+  const error = 'En /etc/ayunka/stock-tiendas/vigilar.json la regla número 1 de "vigilar" no está entre llaves { }.';
+  await abrir({ api: { status: 500, cuerpo: { error } } }, async (p) => {
+    assert.match(await p.locator('#sin-api').innerText(), /vigilar\.json la regla número 1/);
+    assert.strictEqual(await p.locator('button.vigilar').count(), 0);
   });
 });
 
