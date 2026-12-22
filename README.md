@@ -16,6 +16,10 @@ Módulos para un taller de impresión 3D: calculadora de costos, generadores de 
 (Studio) y utilidades para vigilar impresoras Klipper desde una Raspberry Pi (con Raspberry Pi OS de 64 bits). Cada módulo se instala por separado
 y declara sus dependencias en su `modulo.json`.
 
+> **¿Funciona con mi impresora?** Los módulos que vigilan la impresora necesitan una impresora con **Klipper y
+> Moonraker**. Hoy solo están probados con una Creality K2 Combo. Bambu Lab y Prusa todavía no funcionan. Cómo
+> saber si la tuya sirve, y qué está pensado para las demás: [docs/impresoras.md](docs/impresoras.md).
+
 **Licencia:** [PolyForm Noncommercial 1.0.0](LICENSE). Puedes usarlo, estudiarlo y modificarlo para fines no comerciales.
 El uso comercial solo se permite con el permiso escrito de la dueña del repo; se pide abriendo un issue.
 El logo y el nombre Ayünka son marca de su dueña y no están cubiertos por la licencia del código.
