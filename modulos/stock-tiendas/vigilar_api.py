@@ -245,8 +245,9 @@ def _argumentos(argv):
 def main(argv=None):
     args = _argumentos(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
-    servidor = crear_servidor(("127.0.0.1", args.puerto), args.ruta)
-    log.info("vigilar_api escuchando en 127.0.0.1:%s, lista en %s", args.puerto, args.ruta)
+    # 0.0.0.0: el nginx del tablero corre en Docker y llega por host.docker.internal; filtro-red cierra el 8093 a la LAN.
+    servidor = crear_servidor(("0.0.0.0", args.puerto), args.ruta)
+    log.info("vigilar_api escuchando en el puerto %s, lista en %s", args.puerto, args.ruta)
     try:
         servidor.serve_forever()
     except KeyboardInterrupt:
