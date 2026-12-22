@@ -7,9 +7,13 @@
     ["Mint", "mint"],
     ["Lila Pastel", "Pastel Lila"],
     ["Matte Black", "Negro"],
-    ["Blanco Brillante", "White"]
+    ["Blanco Brillante", "White"],
+    ["Rainbow Silk", "Silk Rainbow"],
+    ["Rainbow", "rainbow"]
   ],
   "distintos": [
+    ["Rainbow", "Wood"],
+    ["Multicolor", "Madera"],
     ["Negro", "Gris Oscuro"],
     ["Negro", "Blanco"],
     ["Rosado", "Rosado Pastel"]

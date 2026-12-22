@@ -372,3 +372,21 @@ def test_regla_de_pagina_calza_en_cualquier_tienda_y_acabado():
 def test_reglas_a_mano_calzan_como_antes():
     r = {"nombre": "x", "color": ["rosad"], "tipo": ["PLA"]}
     assert st.calza({"color": "", "producto": "PLA Rosado 1kg", "tipo": "PLA", "tienda": "T", "marca": "M"}, r)
+
+
+def test_regla_de_pagina_no_calza_con_otra_marca_ni_sin_color():
+    r = st.regla_de_pagina("eSUN", "PLA+", "Black")
+    fila = {"tienda": "T", "marca": "eSUN", "tipo": "PLA+", "color": "Negro", "producto": "x"}
+    assert st.calza(fila, r)
+    assert not st.calza(dict(fila, marca="Sunlu"), r)
+    sin_color = {k: v for k, v in fila.items() if k != "color"}
+    assert not st.calza(sin_color, r)
+
+
+def test_color_que_es_solo_acabado_no_queda_vacio_y_regla_vacia_no_calza_nada():
+    assert st.color_vigilable("Rainbow") == "rainbow"
+    assert st.color_vigilable("") == "" and st.color_vigilable("  ") == ""
+    fila = {"tienda": "T", "marca": "eSUN", "tipo": "PLA+", "color": "", "producto": "x"}
+    vacia = {"nombre": "x", "marca": ["eSUN"], "tipo": ["PLA+"], "color_vigilable": "", "origen": "pagina"}
+    assert not st.calza(fila, vacia)
+    assert not st.calza(dict(fila, color="Wood"), st.regla_de_pagina("eSUN", "PLA+", "Rainbow"))
