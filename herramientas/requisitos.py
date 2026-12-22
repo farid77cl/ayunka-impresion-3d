@@ -310,6 +310,10 @@ def instalar(args, repo=REPO):
         propio = Path(repo) / "modulos" / k / "instalar.sh"
         extra = " ".join(_con_sudo() + ["bash", f"modulos/{k}/instalar.sh"]) if propio.is_file() else f"# {k} no trae instalar.sh: sigue su README"
         _imprimir(k, ps, extra)
+        for a in mods[k].get("apt", []):
+            if not a.get("obligatorio", True):
+                print(f"# paquete opcional, no se instala solo: {a['paquete']} ({a.get('para_que', '')}); "
+                      f"sudo apt-get install -y {a['paquete']}")
         for s in mods[k].get("servicios", []):
             print(f"# servicio externo {'obligatorio' if s.get('obligatorio') else 'opcional'}: "
                   f"{s['nombre']} ({s.get('para_que', '')}); ver docs/servicios/{s['nombre']}.md")

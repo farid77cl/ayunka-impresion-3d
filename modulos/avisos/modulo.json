@@ -10,6 +10,11 @@
       "paquete": "curl",
       "obligatorio": true,
       "para_que": "manda el aviso de prueba al servidor de ntfy"
+    },
+    {
+      "paquete": "qrencode",
+      "obligatorio": false,
+      "para_que": "dibuja en la terminal el QR con el que el celular se suscribe (ayunka-crear-canal)"
     }
   ],
   "pip": [],

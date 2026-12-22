@@ -11,6 +11,14 @@ Dos formas, elige una:
 - **A. Servidor público + app del celular.** No instalas nada en la Pi. Instala la app ntfy en el teléfono (Play Store, F-Droid o App Store), toca «+», escribe tu tópico y deja el servidor `ntfy.sh`. Los avisos pasan por un servidor ajeno.
 - **B. Tu propio servidor, en la Pi, con Docker.** Los avisos no salen de tu red. Se instala con el script de esta carpeta (abajo).
 
+## Crear el canal (un comando)
+Con el módulo `avisos` instalado:
+```
+sudo ayunka-crear-canal                                        # con ntfy.sh (forma A)
+sudo ayunka-crear-canal --servidor http://mi-pi.local:2586     # con tu servidor (forma B)
+```
+Inventa el tópico, lo guarda, muestra el QR para Android (necesita `qrencode`) y el tópico para pegar en iPhone, y manda un aviso de prueba. Los pasos a mano de abajo quedan como alternativa.
+
 ## Qué módulos lo usan
 Los que declaran `ntfy` en `servicios` de su `modulo.json` (avisos, vigilante…). Siempre es opcional: sin tópico los módulos siguen andando.
 

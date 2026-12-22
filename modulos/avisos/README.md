@@ -14,7 +14,8 @@ flowchart LR
 
 Es un archivo de configuración, `/etc/ayunka/avisos/avisos.env`, con dos líneas: la dirección del servidor de ntfy y
 tu tópico. Los módulos `vigilante` y `stock-tiendas` lo leen cuando tienen algo que contarte. Además instala el
-comando `ayunka-probar-aviso`, que manda «Prueba de avisos» y termina bien solo si el servidor responde 200.
+comando `ayunka-probar-aviso`, que manda «Prueba de avisos» y termina bien solo si el servidor responde 200, y
+`ayunka-crear-canal`, que arma el canal completo: inventa el tópico, lo guarda y muestra el QR para el celular.
 
 ## Qué NO hace
 
@@ -32,6 +33,7 @@ En la Pi, o en cualquier Debian donde corran los módulos que mandan avisos.
 | Qué | Tipo | Obligatorio | Versión | Para qué |
 |---|---|---|---|---|
 | curl | apt | sí | — | manda el aviso de prueba al servidor de ntfy |
+| qrencode | apt | no | — | dibuja en la terminal el QR con el que el celular se suscribe (ayunka-crear-canal) |
 | ntfy | servicio | sí | — | es el servidor que recibe el aviso y lo reenvía a la app del celular (el público ntfy.sh o uno propio) |
 <!-- dependencias:fin -->
 
@@ -41,8 +43,9 @@ En la Pi, o en cualquier Debian donde corran los módulos que mandan avisos.
 bash instalar.sh avisos
 ```
 
-Crea `/etc/ayunka/avisos/avisos.env` con el tópico de ejemplo (si ya existe, no lo toca) y deja el comando
-`ayunka-probar-aviso`. Se puede repetir sin que cambie nada.
+Crea `/etc/ayunka/avisos/avisos.env` con el tópico de ejemplo (si ya existe, no lo toca) y deja los comandos
+`ayunka-probar-aviso` y `ayunka-crear-canal`. Si el archivo es nuevo y lo corres en una terminal, ofrece crear el
+canal ahí mismo. Se puede repetir sin que cambie nada.
 
 <!-- instalacion:inicio -->
 **A mano, paso a paso** (es lo que hace `bash instalar.sh avisos`, sobre una Debian 13 recién instalada):
@@ -58,6 +61,20 @@ Servicio externo obligatorio: [ntfy](../../docs/servicios/ntfy.md): es el servid
 <!-- instalacion:fin -->
 
 ## Configurar
+
+**Un solo comando.** Instala antes la app «ntfy» en el celular y, para el QR, `sudo apt-get install -y qrencode`:
+
+```
+sudo ayunka-crear-canal
+```
+
+Inventa un tópico al azar, lo escribe en `avisos.env` (sin tocar las otras líneas), muestra el QR para Android y el
+tópico para pegarlo en iPhone, manda el aviso de prueba y reinicia los servicios activos que leen el archivo. Si ya
+había un tópico pregunta antes de reemplazarlo, porque el celular deja de recibir hasta que escanees el nuevo; el
+anterior queda en `avisos.env.anterior`. Opciones: `--servidor URL` (ntfy propio), `--si` (no preguntar) y
+`--sin-reiniciar`.
+
+### A mano (alternativa)
 
 **El tópico es una contraseña.** En ntfy cualquiera que sepa el nombre de un tópico puede leer sus avisos y escribir
 en él. Por eso no uses uno corto ni adivinable (`avisos`, tu nombre): invéntalo largo y al azar. Con este comando sale
@@ -107,15 +124,17 @@ Debe decir «Aviso enviado» y el celular mostrar «Prueba de avisos». Para pro
 
 ```
 bash modulos/avisos/tests/probar_aviso.test.sh
+bash modulos/avisos/tests/crear_canal.test.sh
 ```
 
-Imprime `AVISOS_TEST_OK`: levanta un servidor falso y comprueba que el aviso llega al tópico y que el comando falla
-con un mensaje claro si falta el archivo, falta una variable o el tópico sigue siendo el de ejemplo.
+El primero imprime `AVISOS_TEST_OK`: levanta un servidor falso y comprueba que el aviso llega al tópico y que el comando
+falla con un mensaje claro si falta el archivo, falta una variable o el tópico sigue siendo el de ejemplo. El segundo
+imprime `CANAL_TEST_OK`: prueba `ayunka-crear-canal` en una carpeta temporal, sin red ni systemd.
 
 ## Desinstalar
 
 ```
-bash modulos/avisos/desinstalar.sh          # quita el comando y deja avisos.env
+bash modulos/avisos/desinstalar.sh          # quita los comandos y deja avisos.env
 bash modulos/avisos/desinstalar.sh --todo   # borra también avisos.env
 ```
 
@@ -124,4 +143,4 @@ bash modulos/avisos/desinstalar.sh --todo   # borra también avisos.env
 - «El tópico sigue siendo el de ejemplo»: edita `avisos.env` como arriba; el comando no manda nada con el de ejemplo.
 - «No pude conectar»: revisa `NTFY_SERVIDOR` y que la Pi tenga salida a internet (o a tu servidor propio).
 - Dice «Aviso enviado» y el celular no muestra nada: el tópico de la app no es exactamente el mismo; se distingue entre mayúsculas y minúsculas.
-- El comando solo muestra las tres primeras letras del tópico, a propósito: es una contraseña.
+- `ayunka-probar-aviso` solo muestra las tres primeras letras del tópico, a propósito: es una contraseña. `ayunka-crear-canal` sí lo muestra entero, para suscribir el celular.

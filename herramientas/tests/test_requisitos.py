@@ -99,6 +99,15 @@ def test_plan_no_toca_el_disco(tmp_path):
     assert sorted(p.relative_to(tmp_path) for p in tmp_path.rglob("*")) == antes
 
 
+def test_plan_dice_el_paquete_opcional_sin_instalarlo():
+    r = subprocess.run([sys.executable, str(HERR / "requisitos.py"), "--instalar", "avisos", "--plan"],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    assert "# paquete opcional, no se instala solo: qrencode" in r.stdout
+    assert "sudo apt-get install -y qrencode" in r.stdout
+    assert not any("apt-get install" in l and "qrencode" in l for l in r.stdout.splitlines() if not l.startswith("#"))
+
+
 def test_modulo_inexistente_falla_claro():
     r = subprocess.run([sys.executable, str(HERR / "requisitos.py"), "nadie", "--plan"],
                        capture_output=True, text=True)

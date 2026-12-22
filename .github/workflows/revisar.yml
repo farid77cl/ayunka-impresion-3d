@@ -41,6 +41,8 @@ jobs:
         run: python3 -m pytest herramientas/tests/test_nube.py -q -p no:cacheprovider
       - name: Avisos (prueba del aviso con un servidor falso)
         run: bash modulos/avisos/tests/probar_aviso.test.sh
+      - name: Avisos (crear el canal, con curl, qrencode y systemctl falsos)
+        run: bash modulos/avisos/tests/crear_canal.test.sh
       - name: Puente impresora (instalar dependencias y pruebas en Node)
         run: |
           (cd modulos/puente-impresora && npm ci)
