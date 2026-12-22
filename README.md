@@ -46,6 +46,7 @@ El logo y el nombre Ayünka son marca de su dueña y no están cubiertos por la 
 | 1984 | tcp | camara | la API de go2rtc: la foto suelta en /api/frame.jpeg?src=k2 y su página |
 | 8554 | tcp | camara | RTSP de go2rtc |
 | 8555 | tcp | camara | WebRTC de go2rtc (también en udp) |
+| 8093 | tcp | stock-tiendas | recibe los botones Vigilar de la página /tiendas/ |
 | 80 | tcp | tablero | la portada del taller: el tablero, Studio, los timelapses y las tiendas |
 <!-- modulos:fin -->
 

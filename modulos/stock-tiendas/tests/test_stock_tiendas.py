@@ -347,6 +347,31 @@ def test_desinstalar_quita_los_dos_archivos_que_el_servicio_copia_a_la_portada(t
     assert (tiendas / "index.html").exists()   # la página es del tablero, no de este módulo
 
 
+def _correr(script, raiz):
+    env = {**os.environ, "RAIZ": str(raiz), "SIN_SYSTEMCTL": "1", "SIN_DOCKER": "1"}
+    return subprocess.run(["bash", str(Path(__file__).resolve().parents[1] / script)],
+                          env=env, capture_output=True, text=True)
+
+
+def test_instalar_deja_servicio_api_y_unidad(tmp_path):
+    r = _correr("instalar.sh", tmp_path)
+    assert r.returncode == 0, r.stderr
+    assert (tmp_path / "opt/ayunka/stock-tiendas/vigilar_api.py").is_file()
+    texto = (tmp_path / "etc/systemd/system/stock-tiendas-vigilar.service").read_text(encoding="utf-8")
+    assert "User=ayunka-tiendas" in texto
+    assert "ReadWritePaths=/etc/ayunka/stock-tiendas" in texto
+    assert "ExecStart=/usr/bin/python3 /opt/ayunka/stock-tiendas/vigilar_api.py" in texto
+
+
+def test_desinstalar_quita_la_unidad_de_la_api(tmp_path):
+    assert _correr("instalar.sh", tmp_path).returncode == 0
+    unidad = tmp_path / "etc/systemd/system/stock-tiendas-vigilar.service"
+    assert unidad.is_file()
+    r = _correr("desinstalar.sh", tmp_path)
+    assert r.returncode == 0, r.stderr
+    assert not unidad.exists()
+
+
 # ---- vigilar por color de la página -------------------------------------------------------------
 
 CASOS = json.loads((AQUI / "casos_color.json").read_text(encoding="utf-8"))

@@ -1,0 +1,23 @@
+[Unit]
+Description=Botones Vigilar de la página /tiendas/ (guarda la lista en vigilar.json) en :8093
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+# Usuario propio, sin permisos: solo puede escribir en /etc/ayunka/stock-tiendas (donde vive vigilar.json).
+# instalar.sh lo crea. stock-tiendas.service lee ese mismo archivo, por eso vigilar.json queda legible para todos (modo 644).
+User=ayunka-tiendas
+Group=ayunka-tiendas
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/ayunka/stock-tiendas/vigilar_api.py
+Restart=always
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/etc/ayunka/stock-tiendas
+
+[Install]
+WantedBy=multi-user.target

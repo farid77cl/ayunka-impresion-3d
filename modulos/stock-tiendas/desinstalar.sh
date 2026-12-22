@@ -13,8 +13,10 @@ CONF="$RAIZ/etc/ayunka/stock-tiendas"
 if [ "${SIN_SYSTEMCTL:-}" != "1" ]; then
   systemctl disable --now stock-tiendas.timer 2>/dev/null || true
   systemctl stop stock-tiendas.service 2>/dev/null || true
+  systemctl disable --now stock-tiendas-vigilar.service 2>/dev/null || true
 fi
-rm -f "$RAIZ/etc/systemd/system/stock-tiendas.service" "$RAIZ/etc/systemd/system/stock-tiendas.timer"
+rm -f "$RAIZ/etc/systemd/system/stock-tiendas.service" "$RAIZ/etc/systemd/system/stock-tiendas.timer" \
+  "$RAIZ/etc/systemd/system/stock-tiendas-vigilar.service"
 quitar_trozo_nginx tiendas
 # el servicio copia estos dos archivos a la portada después de cada corrida
 rm -f "${RAIZ:?}/srv/portada/tiendas/stock.json" "${RAIZ:?}/srv/portada/tiendas/vigilar.json"
