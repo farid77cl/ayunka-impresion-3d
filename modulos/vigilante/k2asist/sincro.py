@@ -77,6 +77,12 @@ def _orden_abierto(b):
     return (r if r is not None else 1e9, b["id"])
 
 
+def en_estante(bobinas):
+    """Las que se pueden poner en una ranura: vivas, fuera de otra ranura y con filamento (o sin el dato)."""
+    return [b for b in bobinas if not b.get("archived") and not _de_otra_ranura(b.get("location"))
+            and (_restante(b) is None or _restante(b) > 0)]
+
+
 def planear(impresora, k2, bobinas, solo=None, tol_mismo=TOL_MISMO, tol=TOL_CANDIDATO, margen=MARGEN,
             tol_lejos=TOL_LEJOS, tol_seguro=TOL_SEGURO):
     """Acciones para dejar Spoolman como dice la CFS: [{"tipo": "mover"|"preguntar", "slot", ...}].
@@ -90,8 +96,7 @@ def planear(impresora, k2, bobinas, solo=None, tol_mismo=TOL_MISMO, tol=TOL_CAND
         return []
     vivas = [b for b in bobinas if not b.get("archived")]
     en_ranura = ranuras._por_slot(impresora, vivas)
-    estante = [b for b in vivas if not _de_otra_ranura(b.get("location"))
-               and (_restante(b) is None or _restante(b) > 0) and ranuras._color(b)]
+    estante = [b for b in en_estante(vivas) if ranuras._color(b)]
     usadas = set()
     acciones = []
     for slot in sorted(k2 if solo is None else [s for s in k2 if s in solo]):
@@ -124,11 +129,15 @@ def planear(impresora, k2, bobinas, solo=None, tol_mismo=TOL_MISMO, tol=TOL_CAND
     return acciones
 
 
-def _botones(impresora, slot, bobinas, api):
+def _botones(impresora, slot, color, bobinas, api):
+    """Hasta dos rollos parecidos y «Otro rollo», que abre la página para elegir o registrar cualquiera."""
     if not api:
         return ()
-    return tuple((_nombre(b)[:40], f"{api.rstrip('/')}/api/rollo?" + urllib.parse.urlencode(
-        {"impresora": impresora, "slot": slot, "bobina": b["id"]})) for b in bobinas[:3])
+    api = api.rstrip("/")
+    rollos = tuple((_nombre(b)[:40], f"{api}/api/rollo?" + urllib.parse.urlencode(
+        {"impresora": impresora, "slot": slot, "bobina": b["id"]})) for b in bobinas[:2])
+    otro = f"{api}/rollo?" + urllib.parse.urlencode({"impresora": impresora, "slot": slot, "color": color})
+    return rollos + (("Otro rollo", otro, "view"),)
 
 
 def _aviso_mover(impresora, a, api=None):
@@ -137,26 +146,32 @@ def _aviso_mover(impresora, a, api=None):
     texto = f"{_nombre(entra)}" + (f" ({round(resto)} g)" if resto is not None else "") + f" quedó en {a['slot']}"
     if sale:
         texto += f"; {_nombre(sale)} volvió al {ESTANTE}"
-    botones = _botones(impresora, a["slot"], a.get("alternativas") or [], api)
-    texto += ". ¿No era ese? Toca el correcto." if botones else ". Si era otro rollo, cámbialo en Spoolman."
+    botones = _botones(impresora, a["slot"], a["color"], a.get("alternativas") or [], api)
+    if not botones:
+        texto += ". Si era otro rollo, cámbialo en Spoolman."
+    elif len(botones) > 1:
+        texto += ". ¿No era ese? Toca el correcto, u «Otro rollo» para ver todos."
+    else:
+        texto += ". ¿No era ese? Toca «Otro rollo»."
     return Evento(impresora, "cambio_rollo", f"{impresora}: rollo nuevo en {a['slot']}", texto, 2,
                   ("arrows_counterclockwise",), nivel="info", acciones=botones)
 
 
 def _aviso_preguntar(impresora, a, api=None):
     destino = f"«{impresora} / {a['slot']}»"
-    botones = _botones(impresora, a["slot"], a["candidatos"], api)
+    botones = _botones(impresora, a["slot"], a["color"], a["candidatos"], api)
     if a["candidatos"]:
         nombres = ", ".join(f"{_nombre(b)} (bobina {b['id']})" for b in a["candidatos"])
         cuales = "los más cercanos son" if a.get("lejos") else "hay rollos parecidos:"
         texto = f"La K2 dice {a['color']} en {a['slot']}; {cuales} {nombres}. "
         if botones:
-            texto += f"¿Cuál pusiste? Si no está, ponle {destino} en Spoolman."
+            texto += "¿Cuál pusiste? Si no está en los botones, toca «Otro rollo»."
         else:
             texto += f"En Spoolman, ponle {destino} al que pusiste."
     else:
-        texto = (f"La K2 dice {a['color']} en {a['slot']} y en el {ESTANTE} de Spoolman no hay un rollo de ese "
-                 f"color. Agrégalo en Spoolman con la ubicación {destino}.")
+        texto = f"La K2 dice {a['color']} en {a['slot']} y en el {ESTANTE} de Spoolman no hay un rollo de ese color. "
+        texto += ("Toca «Otro rollo» para elegirlo o registrarlo." if botones else
+                  f"Agrégalo en Spoolman con la ubicación {destino}.")
     return Evento(impresora, "rollo_dudoso", f"{impresora}: ¿qué rollo pusiste en {a['slot']}?", texto, 3,
                   ("question",), nivel="atencion", acciones=botones)
 

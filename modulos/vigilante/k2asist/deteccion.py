@@ -84,7 +84,7 @@ class Evento:
     tags: tuple = ()
     nivel: str = None  # "urgente" | "atencion" | "info"; None = lo deduce el tablero por el tipo
     foto: str = None   # URL de una foto para adjuntar en ntfy
-    acciones: tuple = ()  # ((etiqueta, url), ...): botones de ntfy que hacen un POST a la Pi
+    acciones: tuple = ()  # ((etiqueta, url[, "view"]), ...): botones de ntfy: POST a la Pi o abrir una página
 
 
 def _pct(p):

@@ -21,6 +21,8 @@ flowchart LR
   recientes y el enlace a la cámara. Se calcula una vez cada pocos segundos aunque haya varias pestañas abiertas.
 - **Botones de los avisos** (`/api/rollo`): lo que llama el celular cuando tocas «Hyper PLA Amarillo» en el aviso
   «¿qué rollo pusiste?».
+- **Otro rollo** (`/rollo`): la página del botón «Otro rollo». Lista las bobinas del estante, la más parecida primero, y
+  en «Es nuevo» busca en tus filamentos y en el catálogo externo de Spoolman, registra la bobina y la deja en la ranura.
 - **Mapeo de herramientas** (`/api/herramientas`): cambia qué bobina va en `T0` y `T1` y lo guarda en `printers.json`.
 
 ## Qué NO hace

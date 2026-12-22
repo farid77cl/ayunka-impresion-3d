@@ -12,9 +12,15 @@ def payload(cfg, evento):
              "priority": evento.prioridad, "tags": list(evento.tags)}
     acciones = getattr(evento, "acciones", None)
     if acciones:
-        datos["actions"] = [{"action": "http", "label": etiqueta, "url": url, "method": "POST", "clear": True}
-                            for etiqueta, url in list(acciones)[:3]]
+        datos["actions"] = [_accion(*a) for a in list(acciones)[:3]]
     return datos
+
+
+def _accion(etiqueta, url, tipo="http"):
+    """«http»: el celular hace un POST a la Pi. «view»: abre la URL en su navegador."""
+    if tipo == "view":
+        return {"action": "view", "label": etiqueta, "url": url}
+    return {"action": "http", "label": etiqueta, "url": url, "method": "POST", "clear": True}
 
 
 def _rfc2047(texto):

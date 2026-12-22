@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Instala el módulo asistente:
-#   $RAIZ/opt/ayunka/asistente/                      asistente.py y pagina.html
+#   $RAIZ/opt/ayunka/asistente/                      asistente.py, pagina.html y rollo.html
 #   $RAIZ/etc/systemd/system/k2-asistente.service    el servicio (:8090)
 #   $RAIZ/etc/ayunka/tablero.d/asistente.conf        el trozo de nginx de la portada, si el módulo tablero está instalado
 # El asistente usa el paquete k2asist y el printers.json del módulo vigilante, que debe estar instalado.
@@ -23,7 +23,7 @@ fi
 
 rm -rf "${DEST:?}"
 install -d -m 755 "$DEST" "$UNIDAD"
-install -m 644 "$AQUI/asistente.py" "$AQUI/pagina.html" "$DEST/"
+install -m 644 "$AQUI/asistente.py" "$AQUI/pagina.html" "$AQUI/rollo.html" "$DEST/"
 install -m 644 "$AQUI/systemd/k2-asistente.service" "$UNIDAD/k2-asistente.service"
 instalar_trozo_nginx asistente "$AQUI"
 

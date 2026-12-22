@@ -6,34 +6,43 @@ import argparse
 import json
 import logging
 import os
+import re
 import sys
 import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from k2asist import cfs, config, estado as almacen, eventos, fuentes, mapeo, ollama, pausas, sincro, spoolman, tablero
+from k2asist import (cfs, config, estado as almacen, eventos, fuentes, mapeo, ollama, pausas, ranuras, sincro, spoolman,
+                     tablero)
+from k2asist.red import NoExiste, RedError, get_texto
 
 log = logging.getLogger("asistente")
 PAGINA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pagina.html")
+PAGINA_ROLLO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rollo.html")
 MAX_PREGUNTA = 500
+MAX_RESULTADOS = 20
 
 
 class Servidor(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, direccion, obtener_hechos, preguntar, mapeo=None, tablero=None, rollo=None):
+    def __init__(self, direccion, obtener_hechos, preguntar, mapeo=None, tablero=None, rollo=None, rollos=None):
         super().__init__(direccion, Manejador)
         self.rollo = rollo
+        self.rollos = rollos
         self.obtener_hechos = obtener_hechos
         self.preguntar = preguntar
         self.mapeo = mapeo
         self.tablero = tablero
         with open(PAGINA, "rb") as f:
             self.pagina = f.read()
+        with open(PAGINA_ROLLO, "rb") as f:
+            self.pagina_rollo = f.read()
 
 
-def crear_servidor(direccion, obtener_hechos, preguntar, mapeo=None, tablero=None, rollo=None):
-    return Servidor(direccion, obtener_hechos, preguntar, mapeo, tablero, rollo)
+def crear_servidor(direccion, obtener_hechos, preguntar, mapeo=None, tablero=None, rollo=None,
+                   rollos=None):
+    return Servidor(direccion, obtener_hechos, preguntar, mapeo, tablero, rollo, rollos)
 
 
 class Manejador(BaseHTTPRequestHandler):
@@ -50,7 +59,16 @@ class Manejador(BaseHTTPRequestHandler):
         self.wfile.write(cuerpo)
 
     def do_GET(self):
-        if self.path in ("/", "/index.html"):
+        partes = urllib.parse.urlsplit(self.path)
+        if self.server.rollos and partes.path == "/rollo":
+            self._responder(200, self.server.pagina_rollo, "text/html; charset=utf-8")
+        elif self.server.rollos and partes.path in ("/api/rollos", "/api/catalogo"):
+            q = {k: v[0] for k, v in urllib.parse.parse_qs(partes.query).items()}
+            if partes.path == "/api/rollos":
+                self._spoolman(self.server.rollos.lista, q.get("impresora"), q.get("slot"), q.get("color"))
+            else:
+                self._spoolman(self.server.rollos.catalogo, q.get("q"))
+        elif self.path in ("/", "/index.html"):
             self._responder(200, self.server.pagina, "text/html; charset=utf-8")
         elif self.path == "/api/hechos":
             self._responder(200, {"hechos": self.server.obtener_hechos()})
@@ -92,6 +110,12 @@ class Manejador(BaseHTTPRequestHandler):
             return self._herramientas()
         if self.path.startswith("/api/rollo?") and self.server.rollo:
             return self._rollo()
+        if self.path == "/api/rollo/nuevo" and self.server.rollos:
+            try:
+                datos = self._leer_json()
+            except ValueError:
+                return self._responder(400, {"ok": False, "mensaje": "pedido ilegible"})
+            return self._spoolman(self.server.rollos.nuevo, datos)
         if self.path != "/api/preguntar":
             return self._responder(404, {"error": "no existe"})
         try:
@@ -111,6 +135,15 @@ class Manejador(BaseHTTPRequestHandler):
         segundos = round(time.monotonic() - inicio, 1)
         log.info("pregunta %r -> %r (%.1f s)", pregunta, respuesta, segundos)
         self._responder(200, {"respuesta": respuesta or "no sé", "hechos": hechos, "segundos": segundos})
+
+    def _spoolman(self, funcion, *args):
+        """Responde lo que devuelva `funcion` (código, cuerpo); si Spoolman falla, 502 con un mensaje legible."""
+        try:
+            codigo, cuerpo = funcion(*args)
+        except Exception as e:
+            log.error("Spoolman falló: %s", e)
+            codigo, cuerpo = 502, {"ok": False, "mensaje": "Spoolman no respondió"}
+        self._responder(codigo, cuerpo)
 
     def _herramientas(self):
         try:
@@ -166,6 +199,150 @@ def armar_tablero(cfg_fn, ruta_pausas):
     return armar
 
 
+def _malo(mensaje):
+    return 400, {"ok": False, "mensaje": mensaje}
+
+
+def _coincide(q, *campos):
+    texto = " ".join(str(c or "") for c in campos).casefold()
+    return all(palabra in texto for palabra in q.casefold().split())
+
+
+class Rollos:
+    """La página «Otro rollo»: elegir cualquier bobina del estante o registrar una nueva en la ranura."""
+
+    def __init__(self, cfg_fn):
+        self.cfg_fn = cfg_fn
+
+    def _leer(self, ruta, lento=1):
+        """GET a Spoolman. Levanta RedError (NoExiste si es 404)."""
+        cfg = self.cfg_fn()
+        texto = get_texto(cfg["spoolman_url"].rstrip("/") + ruta, cfg["http_timeout"] * lento)
+        try:
+            return json.loads(texto)
+        except ValueError as e:
+            raise RedError(f"GET {ruta}: {e}") from e
+
+    def _crear(self, recurso, datos):
+        cfg = self.cfg_fn()
+        return spoolman.crear(cfg["spoolman_url"], recurso, datos, cfg["http_timeout"])
+
+    def _ranura_mala(self, impresora, slot):
+        if impresora not in {p["name"] for p in self.cfg_fn()["printers"]}:
+            return f"impresora desconocida: {impresora}"
+        if not re.fullmatch(r"\d[A-D]", str(slot or "")):
+            return f"ranura desconocida: {slot}"
+        return None
+
+    def lista(self, impresora, slot, color):
+        error = self._ranura_mala(impresora, slot)
+        if error:
+            return _malo(error)
+        color = "#" + str(color or "").lstrip("#").upper()
+        color = color if re.fullmatch(r"#[0-9A-F]{6}", color) else None
+        bobinas = self._leer("/spool")
+        actual = ranuras._por_slot(impresora, bobinas).get(slot)
+
+        def ficha(b):
+            fil = b.get("filament") or {}
+            return {"id": b["id"], "nombre": fil.get("name") or f"bobina {b['id']}",
+                    "marca": (fil.get("vendor") or {}).get("name") or "", "material": fil.get("material") or "",
+                    "color": ranuras._color(b), "restante": b.get("remaining_weight")}
+
+        def parecido(b):
+            c = ranuras._color(b)
+            return (c is None, sincro._dist(color, c) if color and c else 0, sincro._orden_abierto(b))
+
+        rollos = [ficha(b) for b in sorted(sincro.en_estante(bobinas), key=parecido)]
+        return 200, {"ok": True, "color": color, "actual": ficha(actual) if actual else None, "rollos": rollos}
+
+    def catalogo(self, q):
+        q = str(q or "").strip()[:80]
+        if len(q) < 2:
+            return _malo("escribe al menos 2 letras")
+        mios = []
+        for f in self._leer("/filament"):
+            marca = (f.get("vendor") or {}).get("name")
+            if _coincide(q, marca, f.get("name"), f.get("material")):
+                mios.append({"id": f["id"], "nombre": f.get("name") or "", "marca": marca or "",
+                             "material": f.get("material") or "", "color": f.get("color_hex")})
+        aviso, externos = None, []
+        try:
+            externos = self._buscar_externo(q)
+        except RedError as e:
+            log.warning("sin catálogo externo: %s", e)
+            aviso = "El catálogo externo no responde; solo aparecen tus filamentos."
+        return 200, {"ok": True, "mios": mios[:MAX_RESULTADOS], "aviso": aviso, "externos": [
+            {"id": e["id"], "nombre": e.get("name") or "", "marca": e.get("manufacturer") or "",
+             "material": e.get("material") or "", "color": e.get("color_hex") or (e.get("color_hexes") or [None])[0],
+             "peso": e.get("weight")} for e in externos[:MAX_RESULTADOS]]}
+
+    def _buscar_externo(self, q):
+        try:
+            return self._leer("/external/filament/search?" + urllib.parse.urlencode(
+                {"query": q, "limit": MAX_RESULTADOS}), lento=3)
+        except NoExiste:  # Spoolman sin /search: llega el archivo entero y se filtra aquí
+            return [e for e in self._leer("/external/filament", lento=5)
+                    if _coincide(q, e.get("manufacturer"), e.get("name"), e.get("material"))]
+
+    def nuevo(self, datos):
+        """Valida todo antes de escribir; crea marca y filamento si faltan, la bobina, y la deja en la ranura."""
+        impresora, slot = str(datos.get("impresora") or ""), str(datos.get("slot") or "")
+        filamento_id, externo_id = datos.get("filamento_id"), datos.get("externo_id")
+        error = self._ranura_mala(impresora, slot)
+        if error:
+            return _malo(error)
+        if bool(filamento_id) == bool(externo_id):
+            return _malo("elige un filamento")
+        bobinas = self._leer("/spool")
+        if filamento_id:
+            filamento = next((f for f in self._leer("/filament") if str(f["id"]) == str(filamento_id)), None)
+            if filamento is None:
+                return _malo(f"no existe el filamento {filamento_id}")
+        else:
+            filamento = self._filamento_externo(str(externo_id))
+            if filamento is None:
+                return _malo("ese filamento no está en el catálogo, o le falta la densidad o el diámetro")
+        bobina = {"filament_id": filamento["id"], "location": sincro.ESTANTE}
+        if filamento.get("weight"):
+            bobina["initial_weight"] = filamento["weight"]
+        creada = self._crear("spool", bobina)
+        nueva = {"id": creada["id"], "location": sincro.ESTANTE, "filament": filamento}
+        cfg = self.cfg_fn()
+        try:
+            ok, mensaje = sincro.elegir(
+                impresora, slot, nueva["id"], bobinas + [nueva],
+                lambda spool, loc: spoolman.ubicar(cfg["spoolman_url"], spool, loc, cfg["http_timeout"]))
+        except RedError as e:
+            log.error("bobina %s creada pero no quedó en %s: %s", nueva["id"], slot, e)
+            return 502, {"ok": False, "mensaje": f"La bobina {nueva['id']} quedó registrada en el {sincro.ESTANTE}, "
+                                                 f"pero no pude ponerla en {slot}: elígela en la lista."}
+        log.info("rollo nuevo: bobina %s en %s %s", nueva["id"], impresora, slot)
+        return 200 if ok else 400, {"ok": ok, "mensaje": mensaje}
+
+    def _filamento_externo(self, externo_id):
+        """El filamento de Spoolman para ese ítem del catálogo externo; lo crea (y su marca) si falta."""
+        ya = self._leer("/filament?" + urllib.parse.urlencode({"external_id": externo_id}))
+        ya = next((f for f in ya if f.get("external_id") == externo_id), None)
+        if ya:
+            return ya
+        e = next((x for x in self._leer("/external/filament", lento=5) if x.get("id") == externo_id), None)
+        if not e or not e.get("density") or not e.get("diameter"):
+            return None
+        marca = str(e.get("manufacturer") or "").strip()
+        vendor = None
+        if marca:
+            parecidas = self._leer("/vendor?" + urllib.parse.urlencode({"name": marca}))
+            vendor = next((v for v in parecidas if str(v.get("name") or "").casefold() == marca.casefold()), None)
+            vendor = vendor or self._crear("vendor", {"name": marca})
+        datos = {"name": e.get("name"), "vendor_id": (vendor or {}).get("id"), "material": e.get("material"),
+                 "density": e["density"], "diameter": e["diameter"], "weight": e.get("weight"),
+                 "spool_weight": e.get("spool_weight"),
+                 "color_hex": e.get("color_hex") or (e.get("color_hexes") or [None])[0], "external_id": externo_id,
+                 "settings_extruder_temp": e.get("extruder_temp"), "settings_bed_temp": e.get("bed_temp")}
+        return self._crear("filament", {k: v for k, v in datos.items() if v is not None})
+
+
 def elegir_rollo(cfg_fn):
     def rollo(impresora, slot, bobina):
         cfg = cfg_fn()
@@ -190,7 +367,7 @@ def main(argv=None):
                          lambda h, p: ollama.preguntar(recargable.actual(), h, p),
                          mapeo.Mapeo(ruta, lambda: fuentes.bobinas(cfg["spoolman_url"], cfg["http_timeout"])),
                          tablero.Memo(armar_tablero(recargable.actual, args.cache_pausas), 4),
-                         rollo=elegir_rollo(recargable.actual))
+                         rollo=elegir_rollo(recargable.actual), rollos=Rollos(recargable.actual))
     log.info("asistente en :%d con %s", cfg["port"], cfg["ollama_model"])
     srv.serve_forever()
 

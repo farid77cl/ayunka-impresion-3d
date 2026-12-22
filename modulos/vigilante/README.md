@@ -18,7 +18,8 @@ termina o se cancela una impresión, cuando se pausa, falla o deja de responder,
 de la cámara) y cada media hora de avance. Al terminar cada trabajo lee los gramos del G-code y los descuenta de la bobina
 que Spoolman tiene en esa ranura de la CFS; si una bobina baja de 60 g avisa. Si cambias el rollo de una ranura en la
 pantalla de la impresora, deja Spoolman igual: mueve la bobina sola si hay una sola candidata y, si dudas, te pregunta
-con botones. Un fallo en una impresora, en Spoolman o en ntfy se anota y no detiene el resto. Todo el paquete es
+con botones. Además de los rollos parecidos va «Otro rollo», que abre en el celular una
+página del módulo [asistente](../asistente/README.md) para elegir cualquiera del estante o registrar uno nuevo. Un fallo en una impresora, en Spoolman o en ntfy se anota y no detiene el resto. Todo el paquete es
 biblioteca estándar de Python: no instala librerías.
 
 ## Qué NO hace

@@ -193,6 +193,44 @@ class TestBotones(unittest.TestCase):
         self.assertNotIn("actions", ntfy.payload({"ntfy_topic": "x"}, Evento("K2", "a", "t", "m")))
 
 
+class TestOtroRollo(unittest.TestCase):
+    API = "http://192.0.2.20:8090"
+    OTRO = ("Otro rollo", "http://192.0.2.20:8090/rollo?impresora=K2&slot=1D&color=%23FFD300", "view")
+
+    def accion(self, color="#FFD300"):
+        return sincro.planear("K2", con(**{"1D": color}), AMARILLOS)[0]
+
+    def test_la_pregunta_trae_dos_rollos_y_otro_rollo(self):
+        ev = sincro._aviso_preguntar("K2", self.accion(), self.API + "/")
+        self.assertEqual(len(ev.acciones), 3)
+        self.assertEqual(ev.acciones[2], self.OTRO)
+        self.assertTrue(all("/api/rollo?" in a[1] for a in ev.acciones[:2]))
+        self.assertIn("Otro rollo", ev.mensaje)
+
+    def test_sin_candidatos_queda_solo_otro_rollo(self):
+        a = dict(self.accion(), candidatos=[])
+        ev = sincro._aviso_preguntar("K2", a, self.API)
+        self.assertEqual(ev.acciones, (self.OTRO,))
+        self.assertIn("Otro rollo", ev.mensaje)
+
+    def test_al_mover_tambien_va_aunque_no_haya_alternativas(self):
+        a = sincro.planear("K2", con(**{"1D": "#FFD800"}), TALLER)[0]
+        ev = sincro._aviso_mover("K2", dict(a, alternativas=[]), self.API)
+        self.assertEqual([x[0] for x in ev.acciones], ["Otro rollo"])
+        self.assertIn("Otro rollo", ev.mensaje)
+        tres = sincro._aviso_mover("K2", dict(a, alternativas=TALLER[5:8]), self.API)
+        self.assertEqual([x[0] for x in tres.acciones], [TALLER[5]["filament"]["name"], TALLER[6]["filament"]["name"],
+                                                         "Otro rollo"])
+
+    def test_ntfy_manda_otro_rollo_como_view(self):
+        from k2asist import ntfy
+        from k2asist.deteccion import Evento
+        ev = Evento("K2", "rollo_dudoso", "t", "m", 3, (), acciones=(("A", "http://pi/a"), self.OTRO))
+        p = ntfy.payload({"ntfy_topic": "x"}, ev)
+        self.assertEqual(p["actions"][0]["action"], "http")
+        self.assertEqual(p["actions"][1], {"action": "view", "label": "Otro rollo", "url": self.OTRO[1]})
+
+
 class TestElegir(unittest.TestCase):
     def test_elige_el_rollo_y_el_de_antes_vuelve_al_estante(self):
         escritos = []
@@ -230,7 +268,7 @@ class TestPaletaCorta(unittest.TestCase):
     def test_al_mover_solo_ofrece_los_otros_parecidos(self):
         avisos, escritos, _ = self.correr(con(**{"1D": "#FFD800"}), TALLER)
         self.assertEqual(escritos[-1], (8, "K2 / 1D"))
-        etiquetas = [e for e, _ in avisos[0].acciones]
+        etiquetas = [a[0] for a in avisos[0].acciones]
         self.assertIn("Hyper PLA RFID Naranjo", etiquetas)
         self.assertNotIn("Hyper PLA Amarillo", etiquetas)
         self.assertIn("No era ese", avisos[0].mensaje)

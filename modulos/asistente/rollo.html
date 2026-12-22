@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d1b22">
+<title>¿Qué rollo pusiste? · Ayünka</title>
+<style>
+  :root { --fondo:#1d1b22; --tarjeta:#2a2731; --texto:#f2eef6; --suave:#a9a1b4; --acento:#ff7ab6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background:var(--fondo); color:var(--texto); }
+  main { max-width:640px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:1.35rem; margin:0 0 4px; }
+  h2 { font-size:1.05rem; margin:0 0 8px; }
+  p.sub, .nota { margin:4px 0 12px; color:var(--suave); font-size:.92rem; }
+  input { width:100%; padding:14px; font-size:1rem; border-radius:12px; border:1px solid #4a4553;
+          background:var(--tarjeta); color:var(--texto); }
+  .tarjeta { background:var(--tarjeta); border-radius:14px; padding:14px 16px; margin-top:16px; }
+  .tarjeta input { background:var(--fondo); }
+  button.rollo { display:flex; align-items:center; gap:12px; width:100%; margin-top:8px; padding:12px; text-align:left;
+                 font:inherit; color:var(--texto); background:var(--tarjeta); border:1px solid #4a4553;
+                 border-radius:12px; }
+  .tarjeta button.rollo { background:var(--fondo); }
+  button:disabled { opacity:.5; }
+  .color { flex:none; width:34px; height:34px; border-radius:50%; border:1px solid #6a6475; }
+  small { display:block; color:var(--suave); }
+  #final { font-size:1.15rem; border:1px solid var(--acento); }
+  .oculto { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>¿qué rollo pusiste?</h1>
+  <p class="sub" id="donde"></p>
+  <div id="final" class="tarjeta oculto" role="status"></div>
+  <div id="elegir">
+    <input id="filtro" type="search" autocomplete="off" placeholder="filtrar: marca, nombre o material">
+    <p class="nota" id="estado">cargando…</p>
+    <div id="lista"></div>
+    <div class="tarjeta">
+      <h2>Es nuevo</h2>
+      <p class="nota">Si no está en la lista, búscalo y tócalo: queda registrado y puesto en la ranura.</p>
+      <input id="buscar" type="search" autocomplete="off" placeholder="marca y color">
+      <p class="nota" id="notaNuevo"></p>
+      <div id="nuevos"></div>
+    </div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const impresora = q.get("impresora") || "", slot = q.get("slot") || "", color = q.get("color") || "";
+const donde = impresora + " · ranura " + slot + (color ? " · la pantalla dice " + color : "");
+$("donde").textContent = donde;
+let rollos = [], espera = null, pedido = 0, ocupado = false;
+
+function boton(colorHex, titulo, detalle, alTocar) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "rollo";
+  const c = document.createElement("span"); c.className = "color";
+  if (colorHex) c.style.background = "#" + colorHex.replace("#", "").slice(0, 6);
+  const t = document.createElement("span"); t.textContent = titulo;
+  const d = document.createElement("small"); d.textContent = detalle; t.appendChild(d);
+  b.append(c, t);
+  b.addEventListener("click", alTocar);
+  return b;
+}
+
+async function leer(url, opciones) {
+  const r = await fetch(url, opciones);
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.mensaje || d.error || "algo falló");
+  return d;
+}
+
+// Tocar elige: un solo pedido a la vez, para no registrar dos bobinas.
+async function enviar(url, cuerpo) {
+  if (ocupado) return;
+  ocupado = true;
+  document.querySelectorAll("button.rollo").forEach((b) => { b.disabled = true; });
+  $("final").classList.remove("oculto");
+  $("final").textContent = "guardando…";
+  try {
+    const d = await leer(url, cuerpo ? { method: "POST", headers: { "Content-Type": "application/json" },
+                                         body: JSON.stringify(cuerpo) } : { method: "POST" });
+    $("final").textContent = d.mensaje;
+    $("elegir").classList.add("oculto");
+  } catch (err) {
+    $("final").textContent = err.message;
+    ocupado = false;
+    document.querySelectorAll("button.rollo").forEach((b) => { b.disabled = false; });
+    cargar();
+  }
+  window.scrollTo(0, 0);
+}
+
+function pintar() {
+  const palabras = $("filtro").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const vistos = rollos.filter((r) => palabras.every((p) =>
+    (r.marca + " " + r.nombre + " " + r.material).toLowerCase().includes(p)));
+  $("lista").replaceChildren(...vistos.map((r) => boton(r.color, r.nombre,
+    [r.marca, r.material, r.restante === null ? "? g" : Math.round(r.restante) + " g", "bobina " + r.id]
+      .filter(Boolean).join(" · "),
+    () => enviar("/api/rollo?" + new URLSearchParams({ impresora, slot, bobina: r.id })))));
+  $("estado").textContent = vistos.length ? "El más parecido primero." : "No hay ninguno así en el estante.";
+}
+
+async function cargar() {
+  try {
+    const d = await leer("/api/rollos?" + new URLSearchParams({ impresora, slot, color }));
+    rollos = d.rollos;
+    $("donde").textContent = donde + (d.actual ? " · hoy está " + d.actual.nombre : "");
+    pintar();
+  } catch (err) {
+    $("estado").textContent = "No pude cargar los rollos: " + err.message;
+  }
+}
+
+async function buscar() {
+  const texto = $("buscar").value.trim(), mio = ++pedido;
+  $("nuevos").replaceChildren();
+  if (texto.length < 2) { $("notaNuevo").textContent = ""; return; }
+  $("notaNuevo").textContent = "buscando…";
+  try {
+    const d = await leer("/api/catalogo?" + new URLSearchParams({ q: texto }));
+    if (mio !== pedido) return;  // ya se escribió otra cosa
+    const uno = (f, clave, origen) => boton(f.color, f.nombre,
+      [f.marca, f.material, f.peso ? f.peso + " g" : "", origen].filter(Boolean).join(" · "),
+      () => enviar("/api/rollo/nuevo", { impresora, slot, [clave]: f.id }));
+    $("nuevos").replaceChildren(...d.mios.map((f) => uno(f, "filamento_id", "ya lo tienes: otra bobina")),
+                                ...d.externos.map((f) => uno(f, "externo_id", "catálogo")));
+    $("notaNuevo").textContent = d.aviso || (d.mios.length + d.externos.length ? "" : "No encontré nada.");
+  } catch (err) {
+    if (mio === pedido) $("notaNuevo").textContent = "No pude buscar: " + err.message;
+  }
+}
+
+$("filtro").addEventListener("input", pintar);
+$("buscar").addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(buscar, 400); });
+cargar();
+</script>
+</body>
+</html>
