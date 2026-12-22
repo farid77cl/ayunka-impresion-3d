@@ -334,7 +334,9 @@ def instalar(args, repo=REPO):
         print(f"== {k}")
         _aplicar(ps)
         if tiene:
-            r = subprocess.run(_con_sudo() + ["bash", f"modulos/{k}/instalar.sh"], cwd=repo)
+            # Con env y después de sudo, que limpia el entorno; no como argumento: algunos usan $1 de destino.
+            sin_preguntas = ["env", "AYUNKA_SI=1"] if si else []
+            r = subprocess.run(_con_sudo() + sin_preguntas + ["bash", f"modulos/{k}/instalar.sh"], cwd=repo)
             if r.returncode != 0:
                 raise SystemExit(f"falló modulos/{k}/instalar.sh")
     print("INSTALAR_OK " + " ".join(lista))

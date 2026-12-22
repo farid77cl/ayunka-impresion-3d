@@ -72,7 +72,12 @@ Inventa un tópico al azar, lo escribe en `avisos.env` (sin tocar las otras lín
 tópico para pegarlo en iPhone, manda el aviso de prueba y reinicia los servicios activos que leen el archivo. Si ya
 había un tópico pregunta antes de reemplazarlo, porque el celular deja de recibir hasta que escanees el nuevo; el
 anterior queda en `avisos.env.anterior`. Opciones: `--servidor URL` (ntfy propio), `--si` (no preguntar) y
-`--sin-reiniciar`.
+`--sin-reiniciar`. En una terminal (sin `--si`) espera a que presiones Enter antes del aviso de prueba, para que alcances
+a suscribirte.
+
+**Si el vigilante tiene tópico propio.** Un `ntfy_topic` en `/etc/ayunka/vigilante/printers.json` manda sobre
+`avisos.env`: el vigilante seguiría en el tópico viejo. `ayunka-crear-canal` lo avisa; bórralo de ahí y reinicia
+`k2-vigilante`.
 
 ### A mano (alternativa)
 

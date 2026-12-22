@@ -29,7 +29,8 @@ if [ -z "$NUEVO" ]; then
 fi
 echo "Siguiente paso: sudo ayunka-crear-canal"
 echo "Si en cambio editas avisos.env a mano, reinicia lo que tengas instalado: sudo systemctl restart k2-vigilante (y k2-asistente)."
-if [ -t 0 ] && [ -t 1 ]; then
+# AYUNKA_SI=1 lo pone `bash instalar.sh --si`: sin preguntas.
+if [ "${AYUNKA_SI:-}" != "1" ] && [ -t 0 ] && [ -t 1 ]; then
   read -r -p "¿Creo el canal ahora? [S/n] " RESPUESTA || RESPUESTA=n
   case "$RESPUESTA" in
     ""|s|S|si|Si|SI|sí|Sí)

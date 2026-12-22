@@ -5,6 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 HERR = Path(__file__).resolve().parent.parent
 RAIZ = HERR.parent
 sys.path.insert(0, str(HERR))
@@ -106,6 +108,21 @@ def test_plan_dice_el_paquete_opcional_sin_instalarlo():
     assert "# paquete opcional, no se instala solo: qrencode" in r.stdout
     assert "sudo apt-get install -y qrencode" in r.stdout
     assert not any("apt-get install" in l and "qrencode" in l for l in r.stdout.splitlines() if not l.startswith("#"))
+
+
+@pytest.mark.parametrize("args", [["avisos", "--si"], ["avisos"]])
+def test_con_si_el_instalador_del_modulo_tampoco_pregunta(monkeypatch, args):
+    corridos = []
+    monkeypatch.setattr(requisitos, "exigir_sudo", lambda: None)
+    monkeypatch.setattr(requisitos, "_aplicar", lambda ps: None)
+    monkeypatch.setattr("builtins.input", lambda _: "s")
+    monkeypatch.setattr(requisitos.subprocess, "run",
+                        lambda cmd, **kw: corridos.append(cmd) or subprocess.CompletedProcess(cmd, 0, "", ""))
+    assert requisitos.instalar(args) == 0
+    cmd = next(c for c in corridos if "modulos/avisos/instalar.sh" in c)
+    assert ("AYUNKA_SI=1" in cmd) == ("--si" in args)
+    if "--si" in args:  # después de sudo (que limpia el entorno), por eso va con env y no heredado
+        assert cmd[cmd.index("AYUNKA_SI=1") - 1] == "env"
 
 
 def test_modulo_inexistente_falla_claro():

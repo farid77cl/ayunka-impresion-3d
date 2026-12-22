@@ -44,7 +44,11 @@ if ! command -v curl >/dev/null 2>&1; then
 fi
 
 PISTA="${TOPICO:0:3}…"
-CODIGO="$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' -d 'Prueba de avisos' "${SERVIDOR%/}/$TOPICO" 2>/dev/null)"
+# La URL lleva el tópico: entra por stdin (-K -) para que no se vea con ps. Se escapan \ y " del formato de curl.
+URL="${SERVIDOR%/}/$TOPICO"
+URL="${URL//\\/\\\\}"
+URL="${URL//\"/\\\"}"
+CODIGO="$(printf 'url = "%s"\n' "$URL" | curl -sS --max-time 15 -o /dev/null -w '%{http_code}' -d 'Prueba de avisos' -K - 2>/dev/null)"
 CODIGO="${CODIGO:-000}"
 
 if [ "$CODIGO" = "200" ]; then

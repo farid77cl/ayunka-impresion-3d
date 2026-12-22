@@ -30,7 +30,8 @@ if [ ! -w "$DIR" ] || { [ -e "$ENV" ] && [ ! -r "$ENV" ]; }; then
   exit 2
 fi
 
-leer() { [ -f "$ENV" ] && grep -E "^$1=" "$ENV" | tail -n 1 | cut -d= -f2- | sed -e 's/^["'\'']//' -e 's/["'\'']$//' -e 's/[[:space:]]*$//'; }
+# Como systemd, acepta sangría y espacios alrededor del nombre y del «=».
+leer() { [ -f "$ENV" ] && grep -E "^[[:space:]]*$1[[:space:]]*=" "$ENV" | tail -n 1 | cut -d= -f2- | sed -e 's/^[[:space:]]*//' -e 's/^["'\'']//' -e 's/["'\'']$//' -e 's/[[:space:]]*$//'; }
 ACTUAL="$(leer NTFY_TOPICO)"
 SERVIDOR_ACTUAL="$(leer NTFY_SERVIDOR)"
 SERVIDOR="${SERVIDOR_PEDIDO:-${SERVIDOR_ACTUAL:-https://ntfy.sh}}"
@@ -70,13 +71,14 @@ trap 'rm -f "$NUEVO"' EXIT
 chmod 600 "$NUEVO"
 ORIGEN="$ENV"
 [ -f "$ORIGEN" ] || ORIGEN=/dev/null
-awk -v topico="$TOPICO" -v servidor="$SERVIDOR" -v cambiar="$CAMBIAR_SERVIDOR" '
-  /^NTFY_SERVIDOR=/ { hay_s = 1; if (cambiar) $0 = "NTFY_SERVIDOR=" servidor }
-  /^NTFY_TOPICO=/   { hay_t = 1; $0 = "NTFY_TOPICO=" topico }
+# El tópico va por el entorno y no con «-v»: los argumentos se ven con ps.
+TOPICO="$TOPICO" awk -v servidor="$SERVIDOR" -v cambiar="$CAMBIAR_SERVIDOR" '
+  /^[ \t]*NTFY_SERVIDOR[ \t]*=/ { hay_s = 1; if (cambiar || $0 !~ /^NTFY_SERVIDOR=/) $0 = "NTFY_SERVIDOR=" servidor }
+  /^[ \t]*NTFY_TOPICO[ \t]*=/   { hay_t = 1; $0 = "NTFY_TOPICO=" ENVIRON["TOPICO"] }
   { print }
   END {
     if (!hay_s) print "NTFY_SERVIDOR=" servidor
-    if (!hay_t) print "NTFY_TOPICO=" topico
+    if (!hay_t) print "NTFY_TOPICO=" ENVIRON["TOPICO"]
   }' "$ORIGEN" > "$NUEVO" || exit 3
 if [ -n "$TENIA" ]; then
   install -m 600 "$ENV" "$ENV.anterior" || exit 3
@@ -91,7 +93,7 @@ case "$SERVIDOR" in http://*) LINK="$LINK&secure=false" ;; esac
 echo
 if command -v qrencode >/dev/null 2>&1; then
   echo "Android: escanea este código con la cámara del celular (con la app ntfy ya instalada):"
-  qrencode -t ansiutf8 "$LINK"
+  printf '%s' "$LINK" | qrencode -t ansiutf8   # por stdin: como argumento se vería con ps
 else
   echo "No puedo dibujar el QR porque falta qrencode. Instálalo con: sudo apt-get install -y qrencode"
 fi
@@ -105,6 +107,9 @@ echo
 PROBAR="$AQUI/ayunka-probar-aviso"
 [ -f "$PROBAR" ] || PROBAR="$AQUI/probar-aviso.sh"
 SALIDA=0
+if [ -t 0 ] && [ -z "$SI" ]; then
+  read -r -p "Escanea el código y presiona Enter cuando ya estés suscrita " _ || true
+fi
 AVISOS_ENV="$ENV" bash "$PROBAR" || SALIDA=1
 
 if [ -n "$REINICIAR" ]; then
@@ -121,5 +126,10 @@ if [ -n "$REINICIAR" ]; then
     fi
   done
   echo "Reinicié:${REINICIADAS:- nada (no hay servicios activos que lean avisos.env)}"
+fi
+# El vigilante prefiere el ntfy_topic de su printers.json; solo se mira si hay uno, sin leer el valor.
+IMPRESORAS="$RAIZ/etc/ayunka/vigilante/printers.json"
+if [ -r "$IMPRESORAS" ] && tr -d '\n' < "$IMPRESORAS" | grep -Eq '"ntfy_topic"[[:space:]]*:[[:space:]]*"[^"]+"'; then
+  echo "OJO: el vigilante usa el ntfy_topic de $IMPRESORAS, no el tópico nuevo: bórralo de ahí y corre sudo systemctl restart k2-vigilante."
 fi
 exit "$SALIDA"
