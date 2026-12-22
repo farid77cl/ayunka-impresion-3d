@@ -12,6 +12,9 @@ Instala la página del tablero y el contenedor `portada` (nginx con la etiqueta 
   aviso de relevo, los avisos, los últimos trabajos y los timelapses. Lo que depende de otro módulo solo se muestra si
   ese módulo responde: sin `/camara/` no hay cámaras, sin `/tiendas/stock.json` no hay acceso a las tiendas, sin `/studio/`
   no hay pestaña de Studio y sin `/timelapse/` no hay galería ni timelapses. El acceso a Fluidd abre el de tu impresora.
+- **La página de tiendas** (`/tiendas/`): cada filamento trae un botón 🔔 Vigilar para recibir un aviso en el celular
+  cuando vuelva el stock o baje el precio. Los pasos, y qué hacer si algo falla, están en
+  [Vigilar desde la página](../stock-tiendas/README.md#vigilar-desde-la-página) (módulo stock-tiendas).
 - **Los trozos de nginx:** cada módulo que se ve en el tablero trae su `nginx/<módulo>.conf` y su instalador lo deja en
   `/etc/ayunka/tablero.d/`. Hoy son `asistente` (`/api/tablero`), `camara` (`/camara/`), `timelapse` (`/timelapse/`) y
   `studio` (`/studio/`). Si instalas el tablero después, recoge los de los módulos que ya estaban.

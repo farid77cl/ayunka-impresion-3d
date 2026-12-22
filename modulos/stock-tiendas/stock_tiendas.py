@@ -320,6 +320,23 @@ def color_base(color):
     return " ".join(sorted(COLORES_EN.get(w, w) for w in palabras))
 
 
+# Palabras de acabado que no cuentan al vigilar por color: las de ACABADOS más estas.
+# modulos/tablero/tiendas/vigilar.js espeja ACABADOS y ACABADOS_SUELTOS: cambian juntos.
+ACABADOS_SUELTOS = [r"^mate$", r"^matte$", r"^brillante$", r"^glossy$"]
+
+
+def _es_acabado(palabra):
+    return any(re.search(rx, palabra) for _, rx in ACABADOS) or any(re.search(rx, palabra) for rx in ACABADOS_SUELTOS)
+
+
+def color_vigilable(color):
+    """Como color_base, pero sin las palabras de acabado («Negro Mate» y «Negro» son el mismo color).
+    Si el color es solo acabado («Rainbow», «Wood»), se queda con esas palabras: no se puede quedar vacío."""
+    todas = re.findall(r"[a-z0-9]+", _sin_tildes(color))
+    palabras = [w for w in todas if not _es_acabado(w)] or todas
+    return " ".join(sorted(COLORES_EN.get(w, w) for w in palabras))
+
+
 def peso_g(nombre):
     t = _sin_tildes(nombre)
     kg = re.search(r"(\d+(?:[.,]\d+)?)\s*kgs?\b", t)
@@ -377,10 +394,20 @@ def _donde(f, grupos):
 def calza(fila, regla):
     def alguno(valores, texto):
         return not valores or any(_sin_tildes(v) in _sin_tildes(texto) for v in valores)
-    return (alguno(regla.get("color"), f"{fila.get('color', '')} {fila.get('producto', '')}")
+    if "color_vigilable" in regla:
+        color_ok = bool(regla["color_vigilable"]) and color_vigilable(fila.get("color", "")) == regla["color_vigilable"]
+    else:
+        color_ok = alguno(regla.get("color"), f"{fila.get('color', '')} {fila.get('producto', '')}")
+    return (color_ok
             and (not regla.get("tipo") or fila.get("tipo") in regla["tipo"])
             and alguno(regla.get("tienda"), fila.get("tienda", ""))
             and alguno(regla.get("marca"), fila.get("marca", "")))
+
+
+def regla_de_pagina(marca, tipo, color):
+    """La regla que crea el botón «Vigilar» de la página: marca, tipo y color, en cualquier tienda y acabado."""
+    return {"nombre": f"{marca} {tipo} {color}", "marca": [marca], "tipo": [tipo],
+            "color_vigilable": color_vigilable(color), "origen": "pagina"}
 
 
 def _clave(f):
@@ -473,7 +500,7 @@ def main(argv=None):
     ruta = salida / "stock.json"
     anteriores = json.loads(ruta.read_text(encoding="utf-8"))["filas"] if ruta.exists() else []
     vig = Path(a.vigilar)
-    reglas = json.loads(vig.read_text(encoding="utf-8"))["vigilar"] if vig.exists() else []
+    reglas = json.loads(vig.read_text(encoding="utf-8-sig"))["vigilar"] if vig.exists() else []
     lista = avisos(anteriores, filas, reglas)
 
     # una tienda que falló hoy conserva sus filas de ayer, marcadas, para que el tablero no quede vacío

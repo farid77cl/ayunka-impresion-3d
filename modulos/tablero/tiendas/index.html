@@ -47,9 +47,19 @@ h2 small{font-weight:400;color:var(--muted);font-size:14px}
 .vig li{margin:3px 0}
 .vig .nada{color:var(--muted);font-size:14px;margin:0}
 .lista{display:grid;gap:8px}
-.prod{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-decoration:none}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 12px}
 .prod:hover{border-color:var(--line-strong)}
-.prod .n{font-weight:600}
+.prod .n{font-weight:600;text-decoration:none}
+.prod .n:hover{text-decoration:underline}
+.acc{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px}
+.vigilar{font:inherit;font-size:14px;padding:4px 11px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--ink);cursor:pointer}
+.vigilar.activo{background:var(--carbon);color:#fff;border-color:var(--carbon)}
+:root[data-theme="dark"] .vigilar.activo{background:var(--rosa);color:var(--carbon);border-color:var(--rosa)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .vigilar.activo{background:var(--rosa);color:var(--carbon);border-color:var(--rosa)}}
+.vigilar:disabled{opacity:.55;cursor:wait}
+.sinvig{color:var(--muted);font-size:13px}
+.errvig{color:var(--bad);font-size:14px}
+.vig .acc{margin-top:8px}
 .prod .d{color:var(--muted);font-size:14px}
 .prod .p{text-align:right;font-weight:700;font-size:17px;white-space:nowrap}
 .prod .k{text-align:right;color:var(--muted);font-size:13px;white-space:nowrap}
@@ -67,6 +77,7 @@ h2 small{font-weight:400;color:var(--muted);font-size:14px}
     <a class="volver" href="/">← Tablero</a>
   </header>
   <div id="aviso"></div>
+  <div id="sin-api"></div>
   <div class="filtros">
     <input type="search" id="q" placeholder="Busca un color, marca o material: «rosado», «negro», «PETG»…" aria-label="Buscar filamento">
     <div class="fila" id="f-tienda"><b>Tienda</b></div>
@@ -79,9 +90,14 @@ h2 small{font-weight:400;color:var(--muted);font-size:14px}
   <section id="sec-vig"><h2>Lo que vigilas <small>los 3 más baratos por kilo, con stock</small></h2><div class="vigilados" id="vig"></div></section>
   <section><h2>Todo <small id="cuenta"></small></h2><div class="lista" id="lista"></div><button class="mas" id="mas" hidden>Mostrar más</button></section>
 </div>
+<script src="vigilar.js"></script>
 <script>
+const RUTA_VIG='/tiendas/api/vigilar';
 const TIPOS=['PLA','PLA+','PETG','TPU','ABS','ASA'], PASO=60;
 let D=null, VIG=[], tope=PASO;
+let API=false;               // true solo si el servicio de vigilar respondió: sin él no hay botones
+const ocupado=new Set();     // claves con un pedido en camino (su botón queda desactivado)
+const fallo={};              // clave -> mensaje del último error de la API, que se ve junto a la tarjeta
 const sel={tienda:new Set(),tipo:new Set()};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -101,9 +117,14 @@ function stock(f){
   if(hay(f.stock))return `<span class="st si">${typeof f.stock==='number'?f.stock+' en stock':'Con stock'}</span>`;
   return `<span class="st no">Agotado${f.llega?' · llega '+esc(f.llega):''}</span>`;
 }
+// una regla que no es objeto no calza con nada; un campo que no es lista se toma como lista de un valor
+const lista=v=>v==null?[]:Array.isArray(v)?v:[v];
 function calza(f,r){
-  const alguno=(vals,txt)=>!vals||!vals.length||vals.some(v=>llano(txt).includes(llano(v)));
-  return alguno(r.color,`${f.color} ${f.producto}`)&&(!r.tipo||r.tipo.includes(f.tipo))&&alguno(r.tienda,f.tienda)&&alguno(r.marca,f.marca);
+  if(!r||typeof r!=='object')return false;
+  const alguno=(vals,txt)=>!lista(vals).length||lista(vals).some(v=>llano(txt).includes(llano(v)));
+  // las reglas de la página comparan el color ya normalizado (igual que Python); las escritas a mano, por texto
+  const colorOk='color_vigilable' in r?!!r.color_vigilable&&Vigilar.colorVigilable(f.color)===r.color_vigilable:alguno(r.color,`${f.color} ${f.producto}`);
+  return colorOk&&(!lista(r.tipo).length||lista(r.tipo).includes(f.tipo))&&alguno(r.tienda,f.tienda)&&alguno(r.marca,f.marca);
 }
 const porKilo=(a,b)=>(a.precio_kg??1e12)-(b.precio_kg??1e12);
 function filtradas(){
@@ -119,27 +140,77 @@ function filtradas(){
   if($('f-orden').getAttribute('aria-pressed')==='true')fs=fs.slice().sort(porKilo);
   return fs;
 }
-function tarjeta(f){
+// clave de cada regla de la página -> su nombre (para quitarla); las reglas a mano no entran aquí
+function reglasPagina(){const m=new Map();for(const r of VIG){const k=Vigilar.claveDeRegla(r);if(k)m.set(k,r.nombre);}return m;}
+function errorDe(k){return fallo[k]?`<span class="errvig" role="alert">${esc(fallo[k])}</span>`:'';}
+function acciones(f,pag){
+  if(!API)return '';
+  const motivo=Vigilar.motivoSinBoton(f);
+  if(motivo)return `<div class="acc"><span class="sinvig">${esc(motivo)}</span></div>`;
+  const k=Vigilar.claveVigilar(f), nombre=pag.get(k), off=ocupado.has(k)?' disabled':'';
+  const b=nombre!==undefined
+    ?`<button class="vigilar activo" data-accion="quitar" data-clave="${esc(k)}" data-nombre="${esc(nombre)}"${off}>🔕 Dejar de vigilar</button>`
+    :`<button class="vigilar" data-accion="agregar" data-clave="${esc(k)}" data-marca="${esc(f.marca)}" data-tipo="${esc(f.tipo)}" data-color="${esc(f.color)}"${off}>🔔 Vigilar</button>`;
+  return `<div class="acc">${b}${errorDe(k)}</div>`;
+}
+function tarjeta(f,pag){
   const det=[f.marca,f.tipo,f.acabado,f.color].filter(Boolean).join(' · ');
-  return `<a class="prod" href="${esc(f.url)}" target="_blank" rel="noopener"><span class="n">${esc(nom(f))}</span><span class="p">${pesos(f.precio_clp)}</span>`
-    +`<span class="d">${esc(f.tienda)}${det?' · '+esc(det):''} · ${stock(f)}</span><span class="k">${f.precio_kg?pesos(f.precio_kg)+'/kg':''}</span></a>`;
+  return `<div class="prod"><a class="n" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(nom(f))}</a><span class="p">${pesos(f.precio_clp)}</span>`
+    +`<span class="d">${esc(f.tienda)}${det?' · '+esc(det):''} · ${stock(f)}</span><span class="k">${f.precio_kg?pesos(f.precio_kg)+'/kg':''}</span>${acciones(f,pag)}</div>`;
+}
+// en «Lo que vigilas» toda regla con nombre se puede quitar, también las escritas a mano
+function accionRegla(r){
+  if(!API||!r||typeof r!=='object'||typeof r.nombre!=='string'||!r.nombre)return '';
+  const k=Vigilar.claveDeRegla(r)||'regla|'+r.nombre;
+  return `<div class="acc"><button class="vigilar activo" data-accion="quitar" data-clave="${esc(k)}" data-nombre="${esc(r.nombre)}"${ocupado.has(k)?' disabled':''}>🔕 Dejar de vigilar</button>${errorDe(k)}</div>`;
+}
+// agrega o quita una regla en la API y repinta con la lista que devuelve
+async function pedir(cuerpo,k){
+  ocupado.add(k); delete fallo[k]; pintar();
+  try{
+    const r=await fetch(RUTA_VIG,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cuerpo)});
+    let j=null; try{j=await r.json();}catch(e){}
+    if(!r.ok||!j||!Array.isArray(j.vigilar))fallo[k]=(j&&j.error)||`No pude guardar el cambio (error ${r.status}). Vuelve a intentar; si sigue igual, revisa que el servicio stock-tiendas-vigilar esté activo en la Pi.`;
+    else VIG=j.vigilar;
+  }catch(e){fallo[k]='No pude hablar con la Pi. Revisa que estés en la misma red y vuelve a intentar.';}
+  ocupado.delete(k); pintar();
+}
+function clicVigilar(e){
+  const b=e.target.closest('button.vigilar'); if(!b||b.disabled)return;
+  const d=b.dataset;
+  pedir(d.accion==='quitar'?{accion:'quitar',nombre:d.nombre}:{accion:'agregar',marca:d.marca,tipo:d.tipo,color:d.color},d.clave);
 }
 function pintar(){
   const fs=filtradas();
   $('cuenta').textContent=`${fs.length} de ${D.filas.length}`;
-  $('lista').innerHTML=fs.length?fs.slice(0,tope).map(tarjeta).join(''):'<p class="vacio">Nada con esos filtros. Prueba sin «Solo con stock» o con otra palabra.</p>';
+  const pag=reglasPagina();
+  $('lista').innerHTML=fs.length?fs.slice(0,tope).map(f=>tarjeta(f,pag)).join(''):'<p class="vacio">Nada con esos filtros. Prueba sin «Solo con stock» o con otra palabra.</p>';
   $('mas').hidden=fs.length<=tope;
-  $('vig').innerHTML=VIG.map(r=>{
+  $('vig').innerHTML=VIG.filter(r=>r&&typeof r==='object').map(r=>{
     const top=D.filas.filter(f=>calza(f,r)&&hay(f.stock)&&f.precio_kg).sort(porKilo).slice(0,3);
-    return `<div class="vig"><h3>${esc(r.nombre)}</h3>${top.length?'<ol>'+top.map(f=>`<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.tienda)}</a> · ${esc(nom(f))}${f.color&&!llano(nom(f)).includes(llano(f.color))?' ('+esc(f.color)+')':''} · <b>${pesos(f.precio_kg)}/kg</b></li>`).join('')+'</ol>':'<p class="nada">Nada con stock hoy.</p>'}</div>`;
+    return `<div class="vig"><h3>${esc(r.nombre)}</h3>${top.length?'<ol>'+top.map(f=>`<li><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.tienda)}</a> · ${esc(nom(f))}${f.color&&!llano(nom(f)).includes(llano(f.color))?' ('+esc(f.color)+')':''} · <b>${pesos(f.precio_kg)}/kg</b></li>`).join('')+'</ol>':'<p class="nada">Nada con stock hoy.</p>'}${accionRegla(r)}</div>`;
   }).join('');
   $('sec-vig').hidden=!VIG.length||!!$('q').value.trim();
+}
+// La lista sale de la API; si no está, se cae a la copia estática (vigilar.json) y no hay botones.
+async function leerVigilar(){
+  let aviso='';
+  try{
+    const r=await fetch(RUTA_VIG,{cache:'no-store'});
+    if(r.ok){const j=await r.json();if(j&&Array.isArray(j.vigilar)){VIG=j.vigilar;API=true;return;}}
+    if(r.status===404)aviso='Para vigilar desde aquí, instala stock-tiendas en esta Pi';
+    else{let j=null;try{j=await r.json();}catch(e){}
+      aviso=(j&&j.error)||`El servicio de vigilar no responde bien (error ${r.status}). Revisa que stock-tiendas-vigilar esté activo en la Pi.`;}
+  }catch(e){aviso='Para vigilar desde aquí, instala stock-tiendas en esta Pi';}
+  API=false;
+  $('sin-api').innerHTML=`<div class="aviso">${esc(aviso)}</div>`;
+  try{const v=await fetch('vigilar.json',{cache:'no-store'});if(v.ok){const l=(await v.json()).vigilar;VIG=Array.isArray(l)?l:[];}}catch(e){}
 }
 async function cargar(){
   try{
     const r=await fetch('stock.json',{cache:'no-store'}); if(!r.ok)throw new Error(r.status);
     D=await r.json();
-    try{const v=await fetch('vigilar.json',{cache:'no-store'});if(v.ok)VIG=(await v.json()).vigilar||[];}catch(e){}
+    await leerVigilar();
   }catch(e){$('meta').textContent='Todavía no hay datos: la primera lectura de las tiendas corre a las 09:00.';return;}
   const errs=Object.keys(D.errores||{});
   $('meta').textContent=`Leído ${hace(D.leido_en)} · se actualiza todos los días a las 09:00`;
@@ -150,6 +221,7 @@ async function cargar(){
 chips('f-tipo',TIPOS,sel.tipo); alternar('f-stock'); alternar('f-orden');
 let t0; $('q').oninput=()=>{clearTimeout(t0);t0=setTimeout(()=>{tope=PASO;pintar();},150);};
 $('mas').onclick=()=>{tope+=PASO;pintar();};
+$('lista').onclick=clicVigilar; $('vig').onclick=clicVigilar;
 cargar();
 </script>
 </body>

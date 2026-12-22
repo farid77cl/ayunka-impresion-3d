@@ -34,7 +34,13 @@
       "para_que": "recibe los avisos y los reenvía al celular (el tópico se configura con el módulo avisos)"
     }
   ],
-  "puertos": [],
-  "systemd": ["stock-tiendas.service", "stock-tiendas.timer"],
+  "puertos": [
+    {
+      "puerto": 8093,
+      "protocolo": "tcp",
+      "para_que": "recibe los botones Vigilar de la página /tiendas/"
+    }
+  ],
+  "systemd": ["stock-tiendas.service", "stock-tiendas.timer", "stock-tiendas-vigilar.service"],
   "secretos": []
 }

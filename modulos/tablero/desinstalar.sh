@@ -13,7 +13,7 @@ if [ "${SIN_DOCKER:-}" != "1" ]; then
 fi
 rm -f "$PORTADA/index.html" "$PORTADA/favicon.svg" "$PORTADA/favicon-32.png" "$PORTADA/apple-touch-icon.png" \
       "$PORTADA/fuentes/outfit.woff2" "$PORTADA/fuentes/sacramento.woff2" "$PORTADA/fuentes/OFL.txt" \
-      "$PORTADA/tiendas/index.html"
+      "$PORTADA/tiendas/index.html" "$PORTADA/tiendas/vigilar.js"
 rmdir "$PORTADA/fuentes" "$PORTADA/tiendas" "$PORTADA" 2>/dev/null || true
 rm -f "$TROZOS/k2.conf" "$TROZOS/spoolman.conf"
 rmdir "$TROZOS/servidores" "$TROZOS" 2>/dev/null || true

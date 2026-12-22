@@ -25,7 +25,7 @@ TROZOS="$RAIZ/etc/ayunka/tablero.d"
 install -d -m 755 "$PORTADA/fuentes" "$PORTADA/tiendas" "$DEST/nginx" "$CONF" "$TROZOS/servidores"
 install -m 644 "$AQUI/index.html" "$AQUI/favicon.svg" "$AQUI/favicon-32.png" "$AQUI/apple-touch-icon.png" "$PORTADA/"
 install -m 644 "$AQUI"/fuentes/*.woff2 "$AQUI/fuentes/OFL.txt" "$PORTADA/fuentes/"
-install -m 644 "$AQUI/tiendas/index.html" "$PORTADA/tiendas/index.html"
+install -m 644 "$AQUI/tiendas/index.html" "$AQUI/tiendas/vigilar.js" "$PORTADA/tiendas/"
 install -m 644 "$AQUI/nginx/base.conf" "$DEST/nginx/default.conf"
 
 if [ -e "$CONF/tablero.env" ]; then

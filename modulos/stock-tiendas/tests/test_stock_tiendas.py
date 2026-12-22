@@ -297,6 +297,22 @@ def test_avisar_con_topico_del_entorno_manda_al_servidor_del_entorno(monkeypatch
     assert enviados == [("tu-topico-secreto", "https://ntfy.ejemplo")]
 
 
+def test_main_lee_vigilar_json_con_bom(monkeypatch, tmp_path):
+    """Un vigilar.json guardado con BOM (algunos editores de Windows lo agregan) se lee igual que la API."""
+    antes = [st._fila(tienda="CICLA", marca="CICLA", tipo="PLA", color="Rosado", producto="p", precio_clp=9000,
+                      stock=False, url="u")]
+    ahora = [dict(antes[0], stock=True)]
+    (tmp_path / "stock.json").write_text(json.dumps({"filas": antes}), encoding="utf-8")
+    (tmp_path / "vigilar.json").write_text(json.dumps({"vigilar": [{"nombre": "rosado", "color": ["rosad"]}]}),
+                                           encoding="utf-8-sig")
+    monkeypatch.setattr(st, "correr_tiendas", lambda tiendas: (ahora, {}))
+    monkeypatch.setenv("NTFY_TOPICO", "tu-topico-secreto")
+    enviados = []
+    monkeypatch.setattr(st, "mandar_ntfy", lambda av, topico, servidor: enviados.append(av))
+    st.main(["--avisar", "--salida", str(tmp_path), "--vigilar", str(tmp_path / "vigilar.json")])
+    assert len(enviados) == 1
+
+
 def test_la_salida_por_defecto_es_la_carpeta_de_estado_del_servicio():
     assert st.SALIDA_DEFECTO == "/var/lib/stock-tiendas"
 
@@ -345,3 +361,81 @@ def test_desinstalar_quita_los_dos_archivos_que_el_servicio_copia_a_la_portada(t
     assert not (tiendas / "stock.json").exists()
     assert not (tiendas / "vigilar.json").exists()
     assert (tiendas / "index.html").exists()   # la página es del tablero, no de este módulo
+
+
+def _correr(script, raiz):
+    env = {**os.environ, "RAIZ": str(raiz), "SIN_SYSTEMCTL": "1", "SIN_DOCKER": "1"}
+    return subprocess.run(["bash", str(Path(__file__).resolve().parents[1] / script)],
+                          env=env, capture_output=True, text=True)
+
+
+def test_instalar_deja_servicio_api_y_unidad(tmp_path):
+    r = _correr("instalar.sh", tmp_path)
+    assert r.returncode == 0, r.stderr
+    assert (tmp_path / "opt/ayunka/stock-tiendas/vigilar_api.py").is_file()
+    texto = (tmp_path / "etc/systemd/system/stock-tiendas-vigilar.service").read_text(encoding="utf-8")
+    assert "User=ayunka-tiendas" in texto
+    assert "ReadWritePaths=/etc/ayunka/stock-tiendas" in texto
+    assert "ExecStart=/usr/bin/python3 /opt/ayunka/stock-tiendas/vigilar_api.py" in texto
+
+
+def test_desinstalar_quita_la_unidad_de_la_api(tmp_path):
+    assert _correr("instalar.sh", tmp_path).returncode == 0
+    unidad = tmp_path / "etc/systemd/system/stock-tiendas-vigilar.service"
+    assert unidad.is_file()
+    r = _correr("desinstalar.sh", tmp_path)
+    assert r.returncode == 0, r.stderr
+    assert not unidad.exists()
+
+
+def test_desinstalar_todo_borra_el_usuario_del_servicio():
+    """instalar.sh crea ayunka-tiendas fuera de RAIZ; desinstalar --todo lo borra, con la misma condición."""
+    texto = (Path(__file__).resolve().parents[1] / "desinstalar.sh").read_text(encoding="utf-8")
+    todo = texto.split('if [ "${1:-}" = "--todo" ]; then', 1)[1].split("else", 1)[0]
+    assert 'if [ -z "$RAIZ" ] && id ayunka-tiendas' in todo
+    assert "userdel ayunka-tiendas" in todo
+
+
+# ---- vigilar por color de la página -------------------------------------------------------------
+
+CASOS = json.loads((AQUI / "casos_color.json").read_text(encoding="utf-8"))
+
+
+def test_color_vigilable_iguala_los_casos_compartidos():
+    for a, b in CASOS["iguales"]:
+        assert st.color_vigilable(a) == st.color_vigilable(b), (a, b)
+    for a, b in CASOS["distintos"]:
+        assert st.color_vigilable(a) != st.color_vigilable(b), (a, b)
+
+
+def test_regla_de_pagina_calza_en_cualquier_tienda_y_acabado():
+    r = st.regla_de_pagina("eSUN", "PLA+", "Black")
+    assert r == {"nombre": "eSUN PLA+ Black", "marca": ["eSUN"], "tipo": ["PLA+"],
+                 "color_vigilable": "negro", "origen": "pagina"}
+    fila = {"tienda": "Otra", "marca": "eSUN", "tipo": "PLA+", "color": "Negro Mate", "producto": "eSUN PLA+ 1kg"}
+    assert st.calza(fila, r)
+    assert not st.calza(dict(fila, color="Gris Oscuro", producto="eSUN PLA+ negro y gris"), r)
+    assert not st.calza(dict(fila, tipo="PETG"), r)
+
+
+def test_reglas_a_mano_calzan_como_antes():
+    r = {"nombre": "x", "color": ["rosad"], "tipo": ["PLA"]}
+    assert st.calza({"color": "", "producto": "PLA Rosado 1kg", "tipo": "PLA", "tienda": "T", "marca": "M"}, r)
+
+
+def test_regla_de_pagina_no_calza_con_otra_marca_ni_sin_color():
+    r = st.regla_de_pagina("eSUN", "PLA+", "Black")
+    fila = {"tienda": "T", "marca": "eSUN", "tipo": "PLA+", "color": "Negro", "producto": "x"}
+    assert st.calza(fila, r)
+    assert not st.calza(dict(fila, marca="Sunlu"), r)
+    sin_color = {k: v for k, v in fila.items() if k != "color"}
+    assert not st.calza(sin_color, r)
+
+
+def test_color_que_es_solo_acabado_no_queda_vacio_y_regla_vacia_no_calza_nada():
+    assert st.color_vigilable("Rainbow") == "rainbow"
+    assert st.color_vigilable("") == "" and st.color_vigilable("  ") == ""
+    fila = {"tienda": "T", "marca": "eSUN", "tipo": "PLA+", "color": "", "producto": "x"}
+    vacia = {"nombre": "x", "marca": ["eSUN"], "tipo": ["PLA+"], "color_vigilable": "", "origen": "pagina"}
+    assert not st.calza(fila, vacia)
+    assert not st.calza(dict(fila, color="Wood"), st.regla_de_pagina("eSUN", "PLA+", "Rainbow"))

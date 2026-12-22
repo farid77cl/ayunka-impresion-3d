@@ -42,7 +42,7 @@ test('instala la página, la base y los dos trozos generados, y levanta la porta
     conEnv(e, VALORES);
     const r = e.correr('instalar.sh');
     assert.strictEqual(r.status, 0, r.stderr);
-    for (const f of ['index.html', 'favicon.svg', 'fuentes/outfit.woff2', 'fuentes/OFL.txt', 'tiendas/index.html']) {
+    for (const f of ['index.html', 'favicon.svg', 'fuentes/outfit.woff2', 'fuentes/OFL.txt', 'tiendas/index.html', 'tiendas/vigilar.js']) {
       assert.ok(fs.existsSync(path.join(e.raiz, 'srv/portada', f)), `falta ${f}`);
     }
     assert.match(leer(e, 'opt/ayunka/tablero/nginx/default.conf'), /include \/etc\/nginx\/ayunka\.d\/\*\.conf;/);
@@ -167,6 +167,7 @@ test('desinstalar baja la portada, deja la configuración y --todo la borra; no 
     assert.ok(e.llamadas().includes('docker rm -f portada'));
     assert.ok(fs.existsSync(path.join(e.raiz, 'etc/ayunka/tablero/tablero.env')), 'la configuración se queda');
     assert.ok(!fs.existsSync(path.join(e.raiz, 'srv/portada/index.html')));
+    assert.ok(!fs.existsSync(path.join(e.raiz, 'srv/portada/tiendas/vigilar.js')), 'el script de los botones también se va');
     assert.ok(!fs.existsSync(path.join(e.raiz, 'etc/ayunka/tablero.d/k2.conf')));
     assert.ok(fs.existsSync(path.join(e.raiz, 'etc/ayunka/tablero.d/camara.conf')), 'el trozo de otro módulo no se toca');
     assert.ok(fs.existsSync(path.join(e.raiz, 'srv/portada/timelapse')));

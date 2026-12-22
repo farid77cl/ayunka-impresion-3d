@@ -127,4 +127,10 @@ done
 [ "$(cat "$TMP/viejo_con" 2>/dev/null)" = baja ] || falla "el instalador no llamó a baja del script viejo"
 [ -e "$TMP/viejo_sin" ] && falla "con SIN_SYSTEMCTL=1 el instalador tocó reglas"
 
+# 12. la config de ejemplo cierra los puertos de los servicios propios de la Pi (8093 = botones Vigilar de stock-tiendas)
+for p in 1984 8090 7912 8093; do
+  grep -E '^PUERTOS_CERRADOS=' "$AQUI/../config.example.env" | tr ',=' '\n\n' | grep -qx "$p" \
+    || falla "config.example.env no cierra el puerto $p"
+done
+
 if [ "$FALLAS" = 0 ]; then echo FILTRO_RED_TEST_OK; else echo "$FALLAS fallas"; exit 1; fi

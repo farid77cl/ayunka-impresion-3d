@@ -118,6 +118,48 @@ test('/api/k2/: el POST solo pasa con el Origin del mismo sitio; PUT no', async 
   }
 });
 
+test('/tiendas/api/vigilar: llega al servicio con el Host del navegador y sin caché', async (t) => {
+  const motivo = motivoParaSaltar();
+  if (motivo) return t.skip(motivo);
+  // servicio falso en el host, en el puerto real del servicio (8093); el contenedor lo ve como host.docker.internal
+  let visto = null;
+  const falso = http.createServer((req, res) => {
+    visto = { host: req.headers.host, ruta: req.url };
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end('{"reglas":[]}');
+  });
+  const error = await new Promise((ok) => {
+    falso.once('error', ok);
+    falso.listen(8093, '0.0.0.0', () => ok(null));
+  });
+  if (error) return t.skip(`el puerto 8093 está ocupado en esta máquina (${error.code})`);
+  const raiz = instalarEnTmp();
+  let id = '';
+  try {
+    const run = sh('docker', ['run', '-d', '-p', '127.0.0.1::80', ...argsContenedor(raiz), IMAGEN]);
+    assert.strictEqual(run.status, 0, run.stderr);
+    id = run.stdout.trim();
+    const puerto = Number(sh('docker', ['port', id, '80/tcp']).stdout.trim().split('\n')[0].split(':').pop());
+    for (let i = 0; i < 40; i++) {
+      try { await pedir(puerto, 'GET', '/', {}); break; } catch { await new Promise((r) => setTimeout(r, 150)); }
+    }
+    const res = await new Promise((ok, mal) => {
+      const req = http.request({ host: '127.0.0.1', port: puerto, method: 'POST', path: '/tiendas/api/vigilar',
+        headers: { Host: 'mi-pi.local', Origin: 'http://mi-pi.local' } }, (r) => { r.resume(); r.on('end', () => ok(r)); });
+      req.on('error', mal);
+      req.end();
+    });
+    assert.strictEqual(res.statusCode, 200);
+    assert.strictEqual(visto.host, 'mi-pi.local', 'el servicio tiene que ver el Host que mandó el navegador');
+    assert.strictEqual(visto.ruta, '/tiendas/api/vigilar');
+    assert.match(res.headers['cache-control'], /no-store/);
+  } finally {
+    if (id) sh('docker', ['rm', '-f', id]);
+    fs.rmSync(raiz, { recursive: true, force: true });
+    falso.close();
+  }
+});
+
 test('/camara/: solo la foto y la lista de streams, con GET o HEAD; la API de administración de go2rtc no pasa', async (t) => {
   const motivo = motivoParaSaltar();
   if (motivo) return t.skip(motivo);
