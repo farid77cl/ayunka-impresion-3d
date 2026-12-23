@@ -56,7 +56,9 @@ bash instalar.sh asistente
 
 Instala antes el módulo `vigilante` (el asistente importa su paquete `k2asist` y lee su `printers.json`), deja el código en
 `/opt/ayunka/asistente` y el servicio `k2-asistente`. Si el módulo [tablero](../tablero/README.md) está instalado, deja su
-`nginx/asistente.conf` en `/etc/ayunka/tablero.d/` (`/api/tablero` → `host.docker.internal:8090`) y recarga la portada.
+`nginx/asistente.conf` en `/etc/ayunka/tablero.d/` (`/api/tablero`, `/rollo` y lo que pide esa página →
+`host.docker.internal:8090`) y recarga la portada. Así la página del rollo y los botones de los avisos llegan por el
+puerto 80 aunque el `filtro-red` cierre el 8090 en el Wi-Fi.
 `/api/tablero` trae el enlace de suscripción a los avisos con tu tópico: la portada solo debe verse en tu red local o tu
 tailnet, nunca publicada en internet.
 

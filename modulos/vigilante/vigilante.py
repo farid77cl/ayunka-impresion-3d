@@ -103,7 +103,7 @@ def vigia_de_rollos(cfg_fn, enviar, memoria=None, guardar=None):
         antes = dict((memoria.get(p["name"]) or {}).get("atendidos") or {})
         sincro.sincronizar(p["name"], cfs.leer(p["moonraker_url"], t), fuentes.bobinas(cfg["spoolman_url"], t),
                            memoria, lambda spool, loc: spoolman.ubicar(cfg["spoolman_url"], spool, loc, t), enviar,
-                           api=cfg.get("api_botones"))
+                           api=config.direccion_pi(cfg))
         if guardar and ((memoria.get(p["name"]) or {}).get("atendidos") or {}) != antes:
             guardar(memoria)
     return revisar

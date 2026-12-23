@@ -66,3 +66,12 @@ def test_desinstalar_quita_el_trozo_y_recarga(tmp_path):
     assert r.returncode == 0, r.stderr
     assert not (raiz / f"etc/ayunka/tablero.d/{NOMBRE}.conf").exists()
     assert "docker exec portada nginx -s reload" in log.read_text().splitlines()
+
+
+def test_el_trozo_abre_la_pagina_del_rollo_por_la_portada():
+    # El filtro-red cierra el 8090 en el Wi-Fi: el celular llega a /rollo por la portada (puerto 80).
+    trozo = (MOD / f"nginx/{NOMBRE}.conf").read_text()
+    for ruta in ("location = /rollo", "location = /api/rollo", "location = /api/rollo/nuevo",
+                 "location = /api/rollos", "location = /api/catalogo"):
+        assert ruta in trozo, ruta
+    assert "proxy_set_header Host $http_host;" in trozo
