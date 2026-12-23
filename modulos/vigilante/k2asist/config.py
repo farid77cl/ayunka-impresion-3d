@@ -2,6 +2,7 @@
 import json
 import logging
 import os
+import socket
 
 log = logging.getLogger(__name__)
 
@@ -21,7 +22,7 @@ DEFAULTS = {
     "ollama_model": "gemma3:1b",
     "spoolman_url": "http://localhost:7912/api/v1",
     "port": 8090,
-    "api_botones": "http://192.0.2.20:8090",  # los botones de ntfy hacen POST aquí: pon la dirección de tu Pi
+    "api_botones": None,  # la dirección de la Pi para los avisos; sin ella se adivina (direccion_pi)
     "state_file": "/var/lib/k2-vigilante/estado.json",
     "filamento_bajo_g": 60,
     "timelapse_dir": "/srv/portada/timelapse",
@@ -69,6 +70,30 @@ def _completar_ntfy(cfg, datos, env, ruta_avisos):
             valor = archivo.get(variable)
         if valor:
             cfg[clave] = valor
+
+
+def _ip_lan():
+    """La IP de esta Pi en la red local (la de la salida por defecto), o None. No manda ningún paquete."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("192.0.2.1", 1))  # red de documentación: solo elige la salida
+            ip = s.getsockname()[0]
+    except OSError:
+        return None
+    return None if ip.startswith("127.") else ip
+
+
+def direccion_pi(cfg, ip=_ip_lan, nombre=socket.gethostname):
+    """«http://<la Pi>»: adonde apuntan los botones y enlaces de los avisos (la portada, puerto 80).
+
+    Manda `api_botones` si alguien lo puso; la dirección de ejemplo (192.0.2.x, red de documentación) cuenta como
+    no puesta. Si no, la IP de la red local, y si tampoco, «<nombre del equipo>.local».
+    """
+    puesta = str(cfg.get("api_botones") or "").strip().rstrip("/")
+    if puesta and "//192.0.2." not in puesta:
+        return puesta
+    propia = ip()
+    return f"http://{propia}" if propia else f"http://{nombre()}.local"
 
 
 def cargar_config(ruta, env=None, ruta_avisos=None):

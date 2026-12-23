@@ -7,6 +7,7 @@ con estados grabados de la K2.
 from dataclasses import dataclass
 
 from . import formato
+from .config import direccion_pi
 
 PROGRESO_MINIMO = 0.01
 ACTIVOS = ("printing", "paused")
@@ -190,7 +191,7 @@ def evaluar(nombre, previo, lectura, ahora, cfg):
     if (lectura.estado == "printing" and lectura.capa == 1 and not estado["capa1_sent"]
             and lectura.extrusor_obj > 0 and abs(lectura.extrusor - lectura.extrusor_obj) <= MARGEN_CONSIGNA):
         eventos.append(Evento(nombre, "primera_capa", f"Primera capa en {nombre}: mírala",
-                              f"{lectura.archivo} empezó la primera capa. Mira la cámara en http://mi-pi.local/.", 4,
+                              f"{lectura.archivo} empezó la primera capa. Mira la cámara en {direccion_pi(cfg)}/.", 4,
                               ("eyes",), nivel="info", foto=foto_camara(cfg, nombre)))
         estado["capa1_sent"] = True
 

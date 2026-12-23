@@ -91,7 +91,6 @@ Edita `sudo nano /etc/ayunka/vigilante/printers.json` (el servicio relee `printe
       "camara_url": "/camara/frame.jpeg?src=k2_nitida"
     }
   ],
-  "api_botones": "http://192.0.2.20:8090",
   "spoolman_url": "http://localhost:7912/api/v1"
 }
 ```
@@ -99,7 +98,9 @@ Edita `sudo nano /etc/ayunka/vigilante/printers.json` (el servicio relee `printe
 - `moonraker_url`: la dirección de Moonraker de tu impresora (puerto 4408 o 7125 según el modelo).
 - `herramientas`: qué bobina de Spoolman va en cada herramienta (`T0`, `T1`…). Si no sabes los números, déjalo y corrígelo
   luego desde el asistente.
-- `api_botones`: la dirección de tu Pi, a donde apuntan los botones de los avisos (módulo asistente).
+- `api_botones` (no hace falta ponerlo): la dirección de tu Pi a la que apuntan los botones y enlaces de los avisos. Si
+  no está, la Pi usa sola su dirección en tu red local (la misma con la que abres el tablero). Los botones entran por la
+  portada del módulo `tablero`, así que funcionan desde el celular conectado al Wi-Fi de tu casa.
 - Otros ajustes con valor de fábrica: `poll_seconds`, `progress_minutes`, `unreachable_seconds`, `filamento_bajo_g`,
   `spoolman_url`, `go2rtc_url`, `timelapse_dir`.
 
