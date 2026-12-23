@@ -10,7 +10,6 @@
       "camara_url": "/camara/frame.jpeg?src=k2_nitida"
     }
   ],
-  "api_botones": "http://192.0.2.20:8090",
   "poll_seconds": 25,
   "progress_minutes": 30,
   "unreachable_seconds": 180,
